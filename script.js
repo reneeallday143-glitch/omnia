@@ -1,17 +1,78 @@
-// Omnia VRM Studio — script v6.2 'Katana on the back': v6.1's three models,
-// poses, fingers, dances and mocap are UNCHANGED — but now there is a first
-// accessory: a katana carried diagonally across the back, handle over the
-// right shoulder, built from code primitives like the crown (no model file).
-// It rides EVERY model (Niecee, Ren, the realistic girl), toggled by the
-// ⚔️ Katana button, default OFF so nobody's look changes until she turns it
-// on. Per-model fit is measured (lab61/lab61b): the sheath sits just off
-// each model's back, scaled by height. The crown is untouched and the two can
-// be on at the same time. v6.2 includes v6.1, so pasting it also brings the
-// realistic girl in (if realistic-girl.vrm is uploaded).
+// Omnia VRM Studio — script v6.3 'Logo first': v6.2's three models, katana,
+// poses, fingers, dances and mocap are UNCHANGED — but now the Omnia logo
+// shows FIRST when the page opens, then the studio. The studio used to open
+// straight onto an empty dark stage ("Loading Niecee…") for up to ~90s while
+// the 16MB model downloads, with nothing branded on screen at all. The splash
+// is runtime-injected (no index.html change — she still pastes ONE file) and
+// draws The Slash in inline SVG (black-chrome O cut by a neon-pink katana
+// slash, #FF2E88 on black — no image file, so it can never 404). It fades
+// once a model is actually on stage, and tapping it dismisses it early.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+
+// ---------- OMNIA LOGO SPLASH (v6.3) ----------
+// Omnia's rule: the logo shows FIRST, then the avatar. This overlay is
+// injected at module start — the earliest point reachable without an
+// index.html change (the module itself only runs once the three.js CDN
+// imports have loaded, so on a very slow connection the static page shows
+// for a second or two first; the splash still covers the long model wait).
+// It shows the loading line, fades once a model is actually on stage
+// (activateModel calls dismissSplash), and tapping it dismisses it early so
+// she can use the studio while the model still loads. On a load failure the
+// splash stays up with the error in its loading line — it never traps her:
+// the tap hint is always visible, and the same message sits in the sidebar
+// status line once she taps in.
+let splashDismissed = false;
+function dismissSplash() {
+  if (splashDismissed) return;
+  splashDismissed = true;
+  const el = document.getElementById('omnia-splash');
+  if (!el) return;
+  el.style.opacity = '0';
+  el.style.pointerEvents = 'none';
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
+}
+(function injectLogoSplash() {
+  const el = document.createElement('div');
+  el.id = 'omnia-splash';
+  el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;transition:opacity .6s ease;font-family:\'Segoe UI\',system-ui,sans-serif;';
+  el.innerHTML = `<svg width="300" height="283" viewBox="0 0 360 340" style="width:min(68vw,300px);height:auto;display:block" aria-label="Omnia logo">
+  <defs>
+    <linearGradient id="omniaChrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f2f5"/><stop offset="0.35" stop-color="#b9b9c2"/>
+      <stop offset="0.6" stop-color="#5a5a63"/><stop offset="0.85" stop-color="#2e2e35"/>
+      <stop offset="1" stop-color="#232329"/>
+    </linearGradient>
+    <linearGradient id="omniaBlade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7ab8"/><stop offset="0.5" stop-color="#FF2E88"/>
+      <stop offset="1" stop-color="#d10f66"/>
+    </linearGradient>
+    <filter id="omniaGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <circle cx="180" cy="160" r="100" fill="none" stroke="url(#omniaChrome)" stroke-width="30"/>
+  <path d="M 109 89 A 100 100 0 0 1 180 60" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="7" stroke-linecap="round"/>
+  <g filter="url(#omniaGlow)">
+    <polygon points="305.2,61.2 286.8,42.8 66,282" fill="url(#omniaBlade)"/>
+    <line x1="296" y1="52" x2="66" y2="282" stroke="#ffd9ea" stroke-width="3" stroke-opacity="0.75"/>
+    <circle cx="296" cy="52" r="15" fill="#17171f" stroke="#FF2E88" stroke-width="3"/>
+    <line x1="306" y1="42" x2="334" y2="14" stroke="#14141a" stroke-width="17" stroke-linecap="round"/>
+    <line x1="306.6" y1="28.6" x2="319.4" y2="41.4" stroke="#FF2E88" stroke-width="3"/>
+    <line x1="317.6" y1="17.6" x2="330.4" y2="30.4" stroke="#FF2E88" stroke-width="3"/>
+    <circle cx="334" cy="14" r="5" fill="#FF2E88"/>
+  </g>
+</svg>
+<div style="font-size:34px;font-weight:800;letter-spacing:.5em;margin-left:.5em;color:#fff;text-shadow:0 0 18px rgba(255,46,136,.65)">OMNIA</div>
+<div style="font-size:12px;letter-spacing:.4em;margin-left:.4em;color:#FF2E88">VRM STUDIO</div>
+<div id="omnia-splash-status" style="font-size:13px;color:#f0abfc;min-height:18px;max-width:80vw;text-align:center;padding:0 20px">Loading Niecee…</div>
+<div style="font-size:11px;color:#8b93b0">Tap anywhere to enter</div>`;
+  el.addEventListener('click', dismissSplash);
+  document.body.appendChild(el);
+})();
 
 const stageWrap = document.getElementById('stage-wrap');
 const scene = new THREE.Scene();
@@ -495,7 +556,15 @@ const CAMERA_FACE = {
   realistic: { cam: [0, 1.46, 0.91], target: [0, 1.44, 0] }
 };
 
-function setModelStatus(msg) { if (modelStatusEl) modelStatusEl.textContent = msg; }
+function setModelStatus(msg) {
+  if (modelStatusEl) modelStatusEl.textContent = msg;
+  // v6.3: mirror the status into the splash while it is still up, so a load
+  // failure reaches her even before she taps in.
+  if (!splashDismissed) {
+    const s = document.getElementById('omnia-splash-status');
+    if (s) s.textContent = msg || 'Loading…';
+  }
+}
 
 const MODEL_BUTTON_LABELS = { niecee: '💗 Niecee', ren: '🖤 Ren', realistic: '💜 Realistic' };
 function updateModelButtons() {
@@ -537,6 +606,9 @@ function activateModel(key, vrm) {
     ct.style.opacity = key === 'niecee' ? '' : '0.35';
     ct.style.pointerEvents = key === 'niecee' ? '' : 'none';
   }
+  // v6.3: the model is on stage — fade the logo splash out. First activation
+  // only; dismissSplash() is a no-op once it has run.
+  if (!splashDismissed) dismissSplash();
   updateModelButtons();
 }
 
