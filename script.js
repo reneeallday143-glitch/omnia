@@ -1,16 +1,16 @@
-// Omnia VRM Studio — script v6.7 'Create your avatar, full-screen':
-// Niecee's correction of v6.6 — after the logo splash, the 3D avatar must
-// NOT show yet. The wizard is ONE BIG FULL-SCREEN page: "Choose gender"
-// (plain Male / Female / Non-binary, no subtitles), then the style page
-// (plain Anime / Realistic / 2D), then styling. The avatar pops up only
-// after Done / Skip. Also new: after the splash fades, the Omnia logo
-// (The Slash, same SVG as the splash) stays small in the upper-left
-// corner on every screen after that — wizard pages and studio. And "the
-// icebreaker": background music while you create your avatar — a
-// nostalgic WebAudio loop, no audio file, starts on the first tap, with
-// a speaker button top-right to mute it. Everything
-// else in v6.6 (logo-only splash, three models, katana, poses, fingers,
-// dances, mocap, skin tone + height) is UNCHANGED. Pairs with index v6.7.
+// Omnia VRM Studio — script v6.7.1 'avatar appears from the style page on':
+// Niecee's timing fix on v6.7 — page 1 ("Choose gender") stays ONE BIG
+// FULL-SCREEN page with NO avatar, but from the NEXT setup page on, the
+// avatar appears on the side while she keeps setting up: pages 2 and 3
+// switch to the split layout (avatar on the stage left, wizard panel on
+// the right), so she can watch the model change while she styles it.
+// Non-binary may now go on to page 2, where the honest "No model for
+// this yet" note covers the stage area instead of a wrong model. Page 3's
+// subtitle is true again ("tap one and watch them change"). The v6.7
+// music (ominous + nostalgic, WebAudio, no file), the persistent logo
+// mark, the picked-card glow and everything else in v6.7 (logo-only
+// splash, three models, katana, poses, fingers, dances, mocap, skin tone
+// + height) is UNCHANGED. Pairs with index v6.7.1.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -714,29 +714,39 @@ window.switchModel = (key) => { loadModel(key); };
   modelStatusEl = document.getElementById('model-status');
 })();
 
-// ===== CREATE YOUR AVATAR WIZARD (v6.7) =====
-// Niecee's correction of v6.6: after the logo splash, the 3D avatar must
-// NOT show yet. Instead there is ONE BIG FULL-SCREEN page that says
-// "Create your avatar" — a grid of Male / Female / Non-binary, plain
-// labels, no subtitles — then the style page, then styling. Only AFTER
-// the create pages (Done, or Skip) does the avatar itself pop up.
-// So the wizard is a full-screen opaque screen: while any wizard page is
-// open the stage is hidden (body.wizard-open hides #stage-wrap —
-// visibility:hidden, NOT display:none: the renderer sizes itself from
-// stageWrap.clientWidth/Height, and display:none would zero those and
-// break the camera on the next resize). The model still loads behind the
-// wizard (it has to, so skin tone + height apply), but nothing of it is
-// visible or painted until the wizard closes.
+// ===== CREATE YOUR AVATAR WIZARD (v6.7.1) =====
+// Niecee's timing fix on v6.7: page 1 ("Choose gender") stays ONE BIG
+// FULL-SCREEN page with NO avatar — but from the NEXT setup page on,
+// the avatar appears on the side while she keeps setting up. So the
+// wizard is full-screen on page 1 only; pages 2 and 3 switch to the
+// split layout (v6.6's: avatar on the stage left, wizard panel on the
+// right) so she can watch the model change while she styles it. The
+// v6.7 rule "no avatar until Done" is wrong for pages 2 and 3.
+//   - Page 1: full-screen, stage hidden (body.wizard-open hides
+//     #stage-wrap — visibility:hidden, NOT display:none: the renderer
+//     sizes itself from stageWrap.clientWidth/Height, and display:none
+//     would zero those and break the camera on the next resize).
+//   - Pages 2-3: body gets .wizard-split, the wizard becomes a
+//     right-hand panel, the stage shows. Arriving on page 2 loads the
+//     picked gender's default (Female -> Niecee, Male -> Ren) — or the
+//     style already picked. Non-binary has no model: the stage area
+//     shows an honest note ("No model for this yet") instead of a
+//     wrong model, and the style page still works (every style explains
+//     itself as not built, arrow stays disabled).
+//   - Page 3's subtitle is true again: "tap one and watch them change"
+//     — the model is visible on the side while you pick, so skin tone
+//     and height show live, no Done needed to see them.
 // Cards say PLAIN "Male" / "Female" / "Non-binary" and "Anime" /
 // "Realistic" / "2D" — no model names, no "ready now" subtitles. A
 // combo with no model still says so honestly, but only as an explanation
 // shown when you tap it: the arrow stays disabled and no wrong model
-// ever loads. Page 3 is unchanged from v6.6 (skin tone + height that
+// ever loads. Page 3 is unchanged from v6.7 (skin tone + height that
 // really change the model; hairstyle / eyes / lips / eyebrows / ears /
-// nose are "coming next", never dead buttons) — except one line: the old
-// "tap one, watch her change" is gone, because in v6.7 the model is
-// hidden while you pick, so there is nothing to watch until Done.
+// nose are "coming next", never dead buttons).
 
+// (v6.7.1, third pass) Page 1 stays full-screen with no avatar, but
+// from page 2 on the wizard is a side panel and the avatar shows beside
+// it — see wizardGo / wizardShowGenderModel / updateNoModelNote above.
 // (v6.7, second pass) Page 1's heading is just "Choose gender" — plain,
 // nothing extra. And the Omnia logo stays on screen after the splash
 // fades: a small Slash mark, top-left, on every screen after that (all
@@ -785,6 +795,10 @@ const WIZARD_STYLES = [
   { key: 'realistic', icon: '📷', name: 'Realistic' },
   { key: '2d', icon: '✏️', name: '2D' }
 ];
+// v6.7.1: the avatar that appears from the style page onward, per picked
+// gender — the gender's default. Non-binary has no model (null): the
+// stage area shows the honest note instead of a wrong model.
+const WIZARD_GENDER_DEFAULTS = { female: 'niecee', male: 'ren', nonbinary: null };
 // Skin tones are multipliers on the model's own skin texture (its real
 // colour is kept, the tone just deepens it). "Her skin" is 1.0 = untouched.
 const WIZARD_SKINS = [
@@ -854,12 +868,16 @@ function openWizard() {
   const w = document.getElementById('omnia-wizard');
   if (!w) return;
   wizardIsOpen = true;
-  // Full-screen wizard: hide the stage (visibility, not display — the
+  // Page 1 is full-screen: hide the stage (visibility, not display — the
   // renderer measures stageWrap.clientWidth/Height) so the avatar is not
-  // visible or painted anywhere while any create page is open. The opaque
-  // overlay covers the rest of the studio too.
+  // visible or painted anywhere on the "Choose gender" page. The opaque
+  // overlay covers the rest of the studio too. Split mode (pages 2-3)
+  // is off until wizardGo(2) turns it on.
   document.body.classList.add('wizard-open');
+  document.body.classList.remove('wizard-split');
+  w.classList.remove('split');
   w.classList.remove('hidden');
+  updateNoModelNote();
   // Always restart the flow at step 1 — reopening mid-flow at step 3
   // was confusing. The picks themselves (gender/style/skin/height) are
   // kept and shown highlighted.
@@ -871,9 +889,13 @@ function closeWizard() {
   const w = document.getElementById('omnia-wizard');
   if (!w) return;
   wizardIsOpen = false;
-  // The avatar pops up now — this is the first time she is seen.
+  // The avatar pops up now — in v6.7.1 she may already have been visible
+  // on pages 2-3; closing just hands the whole studio back.
   document.body.classList.remove('wizard-open');
+  document.body.classList.remove('wizard-split');
+  w.classList.remove('split');
   w.classList.add('hidden');
+  updateNoModelNote();
 }
 function syncWizardPicks() {
   document.querySelectorAll('#wiz-page-1 .wiz-card').forEach(c => {
@@ -901,6 +923,13 @@ function updateHeightLabel() {
 // --- pages ---
 function wizardGo(n) {
   wizardPage = n;
+  // v6.7.1: page 1 is full-screen (no avatar); from page 2 on the wizard
+  // becomes a right-hand panel and the avatar shows on the stage beside
+  // it. body.wizard-split is what un-hides the stage (see the CSS).
+  const split = n >= 2;
+  const w = document.getElementById('omnia-wizard');
+  if (w) w.classList.toggle('split', split);
+  document.body.classList.toggle('wizard-split', split);
   document.querySelectorAll('.wiz-page').forEach(p => p.classList.remove('active'));
   const page = document.getElementById('wiz-page-' + n);
   if (page) page.classList.add('active');
@@ -910,8 +939,27 @@ function wizardGo(n) {
   const done = document.getElementById('wiz-done');
   if (next) next.classList.toggle('hidden', n === 3);
   if (done) done.classList.toggle('hidden', n !== 3);
-  if (n === 2) wizardRenderStyles();
+  if (n === 2) { wizardRenderStyles(); wizardShowGenderModel(); }
+  updateNoModelNote();
   updateWizardNext();
+}
+// v6.7.1: the avatar appears from the style page onward — the picked
+// gender's default (Female -> Niecee, Male -> Ren), or the style already
+// picked if there is one. loadModel is a no-op when that model is
+// already on stage, so going back and forth never reloads it.
+function wizardShowGenderModel() {
+  if (!wizardGender) return;
+  const styleModel = wizardStyle ? WIZARD_MODELS[wizardGender][wizardStyle] : null;
+  const key = styleModel || WIZARD_GENDER_DEFAULTS[wizardGender];
+  if (key) loadModel(key);
+}
+// v6.7.1: Non-binary has no model — on pages 2-3 the stage area shows an
+// honest note instead of a wrong model. The note is an overlay over the
+// stage (see the CSS); the model loaded at startup stays hidden behind it.
+function updateNoModelNote() {
+  const note = document.getElementById('wiz-nomodel');
+  if (!note) return;
+  note.classList.toggle('show', wizardIsOpen && wizardPage >= 2 && wizardGender === 'nonbinary');
 }
 function updateWizardNext() {
   const next = document.getElementById('wiz-next');
@@ -932,12 +980,15 @@ function wizardDone() {
 function wizardPickGender(g, btn) {
   const note = document.getElementById('wiz-gender-note');
   if (g === 'nonbinary') {
-    // Honest dead end, and it is NOT a subtitle on the card: tapping
-    // Non-binary explains, picks nothing, and the arrow stays disabled.
-    wizardGender = null;
+    // v6.7.1: Non-binary has no model, but it is still a real pick now —
+    // the arrow stays ENABLED so she can go on and look at the style
+    // page (where the honest "No model for this yet" note sits over the
+    // stage and every style explains itself as not built). It is NOT a
+    // subtitle on the card: tapping explains, and nothing wrong loads.
+    wizardGender = 'nonbinary';
     wizardStyle = null;
-    document.querySelectorAll('#wiz-page-1 .wiz-card').forEach(c => c.classList.remove('picked'));
-    if (note) note.textContent = 'Non-binary isn\'t built yet — no model for this yet. Pick Male or Female for now.';
+    document.querySelectorAll('#wiz-page-1 .wiz-card').forEach(c => c.classList.toggle('picked', c === btn));
+    if (note) note.textContent = 'Non-binary isn\'t built yet — no model for this yet. You can still go on and look, but no avatar will show until a model is made.';
     updateWizardNext();
     return;
   }
@@ -956,10 +1007,13 @@ function wizardRenderStyles() {
   if (!wrap) return;
   const sub = document.getElementById('wiz-style-sub');
   const note = document.getElementById('wiz-style-note');
-  // Non-binary can never reach this page in v6.7 (its arrow stays
-  // disabled), so the subtitle is always the plain one.
+  // v6.7.1: Non-binary CAN reach this page now (its page-1 arrow is
+  // enabled) — every style is unbuilt for it, so say so up front; the
+  // per-style tap still explains, as before.
   if (sub) sub.textContent = 'Pick how your avatar looks';
-  if (note) note.textContent = '';
+  if (note) note.textContent = wizardGender === 'nonbinary'
+    ? 'Non-binary isn\'t built yet — no model for this yet, so no style can load. Pick Male or Female to see your avatar.'
+    : '';
   wrap.innerHTML = WIZARD_STYLES.map(s => {
     const modelKey = wizardGender ? WIZARD_MODELS[wizardGender][s.key] : null;
     const built = !!modelKey;
@@ -1013,6 +1067,10 @@ function wizardSetHeight(val) {
     ' onclick="wizardPickSkin(\'' + s.key + '\', this)"></button>').join('');
   const comingNext = WIZARD_COMING_NEXT.map(f => '<span class="wiz-next-chip">' + f + '</span>').join('');
   el.innerHTML =
+    '<div id="wiz-nomodel"><div class="wiz-nomodel-inner">' +
+      '<div class="wiz-nomodel-title">No model for this yet</div>' +
+      '<div class="wiz-nomodel-text">Non-binary doesn\'t have an avatar model yet, so there\'s nothing to show here. Pick Male or Female to see your avatar while you style it.</div>' +
+    '</div></div>' +
     '<div class="wiz-panel">' +
     '<div class="wiz-steps" id="wiz-steps">Step 1 of 3</div>' +
     '<div class="wiz-page active" id="wiz-page-1">' +
@@ -1035,7 +1093,7 @@ function wizardSetHeight(val) {
     '<div class="wiz-page" id="wiz-page-3">' +
       '<button class="wiz-back" onclick="wizardGo(2)">← Back</button>' +
       '<div class="wiz-title">Style your character</div>' +
-      '<div class="wiz-sub">Skin tone — tap one to pick it</div>' +
+      '<div class="wiz-sub">Skin tone — tap one and watch them change</div>' +
       '<div class="wiz-swatches" id="wiz-skin-swatches">' + skinSwatches + '</div>' +
       '<div class="wiz-sub">Height</div>' +
       '<input type="range" id="wiz-height" min="0.9" max="1.1" step="0.05" value="1" oninput="wizardSetHeight(this.value)" aria-label="Height">' +
