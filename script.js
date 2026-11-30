@@ -1,16 +1,17 @@
-// Omnia VRM Studio — script v6.3.1 'Loading dots': v6.3's logo splash is
-// UNCHANGED except for one thing Niecee asked for — while the page is
-// loading, the splash no longer says "Loading Niecee…" in words. It shows a
-// ring of pink dots pulsing in sequence instead, like an app's loading
-// animation. Everything else in v6.3 (three models, katana, poses, fingers,
-// dances and mocap) is UNCHANGED. On a load failure the dots are replaced by
-// the error text in the same spot, so she always gets an explanation.
+// Omnia VRM Studio — script v6.6 'Create your avatar': the v6.3.2 splash
+// (logo only, pink dot ring) and everything in it (three models, katana,
+// poses, fingers, dances and mocap) is UNCHANGED. New in v6.6: the
+// "Create your avatar" wizard — after the splash fades, the app walks you
+// through Male / Female / Non-binary, then Anime / Realistic / 2D, then
+// styling (skin tone + height that really change the model). Combos with
+// no model say so honestly on their card and never load a wrong model or
+// a fake. Pairs with index v6.6 (wizard styles + reopen button).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 
-// ---------- OMNIA LOGO SPLASH (v6.3, loading indicator v6.3.1) ----------
+// ---------- OMNIA LOGO SPLASH (v6.3, loading indicator v6.3.1, subtitle removed v6.3.2) ----------
 // Omnia's rule: the logo shows FIRST, then the avatar. This overlay is
 // injected at module start — the earliest point reachable without an
 // index.html change (the module itself only runs once the three.js CDN
@@ -25,6 +26,9 @@ import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 // her on a black screen with just a spinner: the tap hint is always
 // visible, and the same message sits in the sidebar status line once she
 // taps in.
+// v6.3.2: the "VRM STUDIO" subtitle line under OMNIA is gone — just the
+// logo. The stack is logo + OMNIA + dots + tap hint, centred by the same
+// flex gap, so removing the line needs no spacing fix.
 let splashDismissed = false;
 function dismissSplash() {
   if (splashDismissed) return;
@@ -91,7 +95,6 @@ const OMNIA_SPLASH_SPINNER = (() => {
   </g>
 </svg>
 <div style="font-size:34px;font-weight:800;letter-spacing:.5em;margin-left:.5em;color:#fff;text-shadow:0 0 18px rgba(255,46,136,.65)">OMNIA</div>
-<div style="font-size:12px;letter-spacing:.4em;margin-left:.4em;color:#FF2E88">VRM STUDIO</div>
 <div id="omnia-splash-status" style="font-size:13px;color:#f0abfc;min-height:48px;max-width:80vw;text-align:center;padding:0 20px;display:flex;align-items:center;justify-content:center">${OMNIA_SPLASH_SPINNER}</div>
 <div style="font-size:11px;color:#8b93b0">Tap anywhere to enter</div>`;
   el.addEventListener('click', dismissSplash);
@@ -642,6 +645,10 @@ function activateModel(key, vrm) {
   // v6.3: the model is on stage — fade the logo splash out. First activation
   // only; dismissSplash() is a no-op once it has run.
   if (!splashDismissed) dismissSplash();
+  // v6.6: the wizard opens once, right after the splash fades, and the
+  // chosen skin tone + height ride along to every model that lands here.
+  maybeOpenWizard();
+  applyWizardLook(vrm);
   updateModelButtons();
 }
 
@@ -694,6 +701,292 @@ window.switchModel = (key) => { loadModel(key); };
   sidebar.insertBefore(wrap, sidebar.firstChild);
   modelStatusEl = document.getElementById('model-status');
 })();
+
+// ===== CREATE YOUR AVATAR WIZARD (v6.6) =====
+// Niecee's flow: the app opens on "Create your avatar", one page at a
+// time — (1) Male / Female / Non-binary, (2) Anime / Realistic / 2D,
+// (3) style the character. Only the three REAL models exist, so a
+// gender+style combo with no model says so honestly on its card and never
+// loads a wrong model or a fake. Page 3 ships ONLY controls that really
+// change the model: skin tone (tint the skin material) and height (scale
+// the model). Hairstyle / eyes / lips / eyebrows / ears / nose need new
+// assets that do not exist yet — they are listed as "coming next", never
+// as dead buttons that do nothing.
+// The wizard opens once, right after the logo splash fades (see
+// maybeOpenWizard, called from activateModel), and a "Create your avatar"
+// button in the sidebar reopens it any time. The panel sits on the right
+// over the sidebar so the model stays visible on stage while you pick;
+// on a phone it becomes a bottom sheet so the model shows above it.
+
+// gender -> style -> real model key (null = not built yet)
+const WIZARD_MODELS = {
+  female: { anime: 'niecee', realistic: 'realistic', '2d': null },
+  male: { anime: 'ren', realistic: null, '2d': null },
+  nonbinary: { anime: null, realistic: null, '2d': null }
+};
+const WIZARD_MODEL_LABELS = { niecee: 'Niecee', ren: 'Ren', realistic: 'Realistic Girl' };
+const WIZARD_STYLES = [
+  { key: 'anime', icon: '✨', name: 'Anime' },
+  { key: 'realistic', icon: '📷', name: 'Realistic' },
+  { key: '2d', icon: '✏️', name: '2D' }
+];
+// Skin tones are multipliers on the model's own skin texture (its real
+// colour is kept, the tone just deepens it). "Her skin" is 1.0 = untouched.
+const WIZARD_SKINS = [
+  { key: 'original', name: 'Her skin', swatch: '#f2c9a8', mult: [1.00, 1.00, 1.00] },
+  { key: 'lighttan', name: 'Light tan', swatch: '#d9a986', mult: [0.92, 0.84, 0.76] },
+  { key: 'warmtan', name: 'Warm tan', swatch: '#b57e56', mult: [0.82, 0.68, 0.55] },
+  { key: 'deep', name: 'Deep', swatch: '#8a5a3b', mult: [0.68, 0.52, 0.40] },
+  { key: 'rich', name: 'Rich', swatch: '#6b4226', mult: [0.55, 0.40, 0.30] }
+];
+// Features that need new assets (no hairstyle/eye/lip/brow/ear/nose meshes
+// exist for any model) — shown as "coming next", never as fake controls.
+const WIZARD_COMING_NEXT = ['Hairstyle', 'Eyes', 'Lips', 'Eyebrows', 'Ears', 'Nose'];
+
+let wizardGender = null, wizardStyle = null;
+let wizardSkin = 'original', wizardHeight = 1.0;
+let wizardPage = 1, wizardAutoOpened = false, wizardIsOpen = false;
+
+// --- skin tone: which materials are skin? ---
+// VRoid models (Niecee, Ren): MToon materials named N00_000_00_Face_00_SKIN
+// and N00_000_00_Body_00_SKIN (measured on the real files, lab inspect).
+// The "(Outline)" copies of those materials are NOT tinted — the dark
+// outline stays dark while the skin deepens.
+// The realistic girl (MakeHuman): one skin material, literally named "body"
+// — the suit is a separate mesh/material, so only skin is tinted.
+function isSkinMaterial(m) {
+  const n = (m.name || '').toLowerCase();
+  if (n.indexOf('outline') !== -1) return false;
+  if (n.indexOf('skin') !== -1) return true;
+  return n === 'body';
+}
+function applySkinToneTo(vrm, skinKey) {
+  if (!vrm) return;
+  const tone = WIZARD_SKINS.find(s => s.key === skinKey) || WIZARD_SKINS[0];
+  vrm.scene.traverse(o => {
+    if (!o.isMesh && !o.isSkinnedMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m || !isSkinMaterial(m) || !m.color) continue;
+      // Remember the model's own colour once, so every tone is measured
+      // from the original — tones never stack on each other.
+      if (!m.userData.wizOrigColor) m.userData.wizOrigColor = m.color.clone();
+      m.color.copy(m.userData.wizOrigColor).multiply(new THREE.Color(tone.mult[0], tone.mult[1], tone.mult[2]));
+    }
+  });
+}
+function applyHeightTo(vrm, h) {
+  if (!vrm) return;
+  // Scale about the floor (feet sit at y≈0 in model space), so the feet
+  // stay planted and dances keep working.
+  vrm.scene.scale.setScalar(h);
+}
+// Re-apply the wizard's look to whatever model just landed on stage —
+// switching models never silently resets the skin tone or height.
+function applyWizardLook(vrm) {
+  applySkinToneTo(vrm, wizardSkin);
+  applyHeightTo(vrm, wizardHeight);
+}
+
+// --- open / close ---
+function maybeOpenWizard() {
+  if (wizardAutoOpened) return;
+  wizardAutoOpened = true;
+  // The splash fade is 0.6s; the wizard arrives just as it clears.
+  setTimeout(() => { openWizard(); }, 1000);
+}
+function openWizard() {
+  const w = document.getElementById('omnia-wizard');
+  if (!w) return;
+  wizardIsOpen = true;
+  w.classList.remove('hidden');
+  // Always restart the flow at step 1 — reopening mid-flow at step 3
+  // was confusing. The picks themselves (gender/style/skin/height) are
+  // kept and shown highlighted.
+  wizardPage = 1;
+  wizardGo(wizardPage);
+  syncWizardPicks();
+}
+function closeWizard() {
+  const w = document.getElementById('omnia-wizard');
+  if (!w) return;
+  wizardIsOpen = false;
+  w.classList.add('hidden');
+}
+function syncWizardPicks() {
+  document.querySelectorAll('#wiz-page-1 .wiz-card').forEach(c => {
+    c.classList.toggle('picked', c.dataset.gender === wizardGender);
+  });
+  document.querySelectorAll('#wiz-style-cards .wiz-card').forEach(c => {
+    c.classList.toggle('picked', c.dataset.style === wizardStyle);
+  });
+  document.querySelectorAll('#wiz-skin-swatches .wiz-swatch').forEach(s => {
+    s.classList.toggle('picked', s.dataset.skin === wizardSkin);
+  });
+  const h = document.getElementById('wiz-height');
+  if (h) h.value = String(wizardHeight);
+  updateHeightLabel();
+}
+function updateHeightLabel() {
+  const l = document.getElementById('wiz-height-label');
+  if (!l) return;
+  const pct = Math.round(wizardHeight * 100);
+  l.textContent = 'Height: ' + wizardHeight.toFixed(2) + '×' +
+    (wizardHeight === 1 ? ' — her height' : wizardHeight > 1 ? ' — a little taller' : ' — a little shorter') +
+    '  (' + pct + '%)';
+}
+
+// --- pages ---
+function wizardGo(n) {
+  wizardPage = n;
+  document.querySelectorAll('.wiz-page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('wiz-page-' + n);
+  if (page) page.classList.add('active');
+  const steps = document.getElementById('wiz-steps');
+  if (steps) steps.textContent = 'Step ' + n + ' of 3';
+  const next = document.getElementById('wiz-next');
+  const done = document.getElementById('wiz-done');
+  if (next) next.classList.toggle('hidden', n === 3);
+  if (done) done.classList.toggle('hidden', n !== 3);
+  if (n === 2) wizardRenderStyles();
+  updateWizardNext();
+}
+function updateWizardNext() {
+  const next = document.getElementById('wiz-next');
+  if (!next) return;
+  if (wizardPage === 1) next.disabled = !wizardGender;
+  else if (wizardPage === 2) next.disabled = !wizardStyle;
+  else next.disabled = true;
+}
+function wizardNext() {
+  if (wizardPage === 1 && wizardGender) wizardGo(2);
+  else if (wizardPage === 2 && wizardStyle) wizardGo(3);
+}
+function wizardDone() {
+  closeWizard();
+}
+
+// --- page 1: gender ---
+function wizardPickGender(g, btn) {
+  if (wizardGender === g) return;
+  wizardGender = g;
+  // A style only means something for its gender — changing gender clears it.
+  wizardStyle = null;
+  document.querySelectorAll('#wiz-page-1 .wiz-card').forEach(c => c.classList.toggle('picked', c === btn));
+  updateWizardNext();
+}
+
+// --- page 2: style ---
+function wizardRenderStyles() {
+  const wrap = document.getElementById('wiz-style-cards');
+  if (!wrap) return;
+  const sub = document.getElementById('wiz-style-sub');
+  const note = document.getElementById('wiz-style-note');
+  if (sub) sub.textContent = wizardGender === 'nonbinary'
+    ? 'No model is built for Non-binary yet — the styles below are honest about it.'
+    : 'Pick how your avatar looks';
+  if (note) note.textContent = '';
+  wrap.innerHTML = WIZARD_STYLES.map(s => {
+    const modelKey = wizardGender ? WIZARD_MODELS[wizardGender][s.key] : null;
+    const built = !!modelKey;
+    const status = built
+      ? WIZARD_MODEL_LABELS[modelKey] + ' — ready now'
+      : 'Not built yet — pick another for now';
+    return '<button class="wiz-card' + (built ? '' : ' unbuilt') + (wizardStyle === s.key ? ' picked' : '') +
+      '" data-style="' + s.key + '" onclick="wizardPickStyle(\'' + s.key + '\', this)">' +
+      '<span class="ico">' + s.icon + '</span><span class="nm">' + s.name + '</span>' +
+      '<span class="st">' + status + '</span></button>';
+  }).join('');
+}
+function wizardPickStyle(s, btn) {
+  const modelKey = wizardGender ? WIZARD_MODELS[wizardGender][s] : null;
+  const note = document.getElementById('wiz-style-note');
+  if (!modelKey) {
+    // Honest dead end, never a wrong model: explain, do not pick, do not load.
+    if (note) {
+      note.textContent = (s === '2d' ? '2D' : s === 'realistic' ? 'Realistic' : 'Anime') +
+        ' for ' + (wizardGender === 'nonbinary' ? 'Non-binary' : wizardGender === 'male' ? 'Male' : 'Female') +
+        ' isn\'t built yet — pick a style that\'s ready, or go back and pick Male or Female for now.';
+    }
+    return;
+  }
+  wizardStyle = s;
+  if (note) note.textContent = '';
+  document.querySelectorAll('#wiz-style-cards .wiz-card').forEach(c => c.classList.toggle('picked', c === btn));
+  // Load the real model now, so it is standing on stage behind the panel.
+  loadModel(modelKey);
+  updateWizardNext();
+}
+
+// --- page 3: style the character ---
+function wizardPickSkin(key, btn) {
+  wizardSkin = key;
+  document.querySelectorAll('#wiz-skin-swatches .wiz-swatch').forEach(s => s.classList.toggle('picked', s === btn));
+  applySkinToneTo(currentVrm, key);
+}
+function wizardSetHeight(val) {
+  wizardHeight = parseFloat(val);
+  updateHeightLabel();
+  applyHeightTo(currentVrm, wizardHeight);
+}
+
+// --- build the wizard DOM (runs at module load, after the sidebar exists) ---
+(function injectWizard() {
+  const el = document.createElement('div');
+  el.id = 'omnia-wizard';
+  el.className = 'hidden';
+  const skinSwatches = WIZARD_SKINS.map(s =>
+    '<button class="wiz-swatch' + (s.key === wizardSkin ? ' picked' : '') + '" data-skin="' + s.key + '"' +
+    ' style="background:' + s.swatch + '" title="' + s.name + '" aria-label="Skin tone: ' + s.name + '"' +
+    ' onclick="wizardPickSkin(\'' + s.key + '\', this)"></button>').join('');
+  const comingNext = WIZARD_COMING_NEXT.map(f => '<span class="wiz-next-chip">' + f + '</span>').join('');
+  el.innerHTML =
+    '<div class="wiz-panel">' +
+    '<div class="wiz-steps" id="wiz-steps">Step 1 of 3</div>' +
+    '<div class="wiz-page active" id="wiz-page-1">' +
+      '<div class="wiz-title">Create your avatar</div>' +
+      '<div class="wiz-sub">Choose who you\'re creating</div>' +
+      '<div class="wiz-cards">' +
+        '<button class="wiz-card" data-gender="male" onclick="wizardPickGender(\'male\', this)"><span class="ico">♂️</span><span class="nm">Male</span><span class="st">Ren\'s style</span></button>' +
+        '<button class="wiz-card" data-gender="female" onclick="wizardPickGender(\'female\', this)"><span class="ico">♀️</span><span class="nm">Female</span><span class="st">Niecee\'s style</span></button>' +
+        '<button class="wiz-card" data-gender="nonbinary" onclick="wizardPickGender(\'nonbinary\', this)"><span class="ico">⚧️</span><span class="nm">Non-binary</span><span class="st">Not built yet — no model for this yet</span></button>' +
+      '</div>' +
+      '<button class="wiz-skip" onclick="closeWizard()">Skip for now →</button>' +
+    '</div>' +
+    '<div class="wiz-page" id="wiz-page-2">' +
+      '<button class="wiz-back" onclick="wizardGo(1)">← Back</button>' +
+      '<div class="wiz-title">Choose a style</div>' +
+      '<div class="wiz-sub" id="wiz-style-sub">Pick how your avatar looks</div>' +
+      '<div class="wiz-cards" id="wiz-style-cards"></div>' +
+      '<div class="wiz-note" id="wiz-style-note"></div>' +
+    '</div>' +
+    '<div class="wiz-page" id="wiz-page-3">' +
+      '<button class="wiz-back" onclick="wizardGo(2)">← Back</button>' +
+      '<div class="wiz-title">Style your character</div>' +
+      '<div class="wiz-sub">Skin tone — tap one, watch her change</div>' +
+      '<div class="wiz-swatches" id="wiz-skin-swatches">' + skinSwatches + '</div>' +
+      '<div class="wiz-sub">Height</div>' +
+      '<input type="range" id="wiz-height" min="0.9" max="1.1" step="0.05" value="1" oninput="wizardSetHeight(this.value)" aria-label="Height">' +
+      '<div class="wiz-sub" id="wiz-height-label">Height: 1.00× — her height</div>' +
+      '<div class="wiz-sub">Coming next — these need new pieces made for each model</div>' +
+      '<div>' + comingNext + '</div>' +
+      '<div class="wiz-sub">Hairstyles, eyes, lips, eyebrows, ears and noses are coming in the next build — no fake buttons here.</div>' +
+    '</div>' +
+    '<button class="wiz-next" id="wiz-next" onclick="wizardNext()" disabled aria-label="Next step">→</button>' +
+    '<button class="wiz-done hidden" id="wiz-done" onclick="wizardDone()">Done ✓</button>' +
+    '</div>';
+  document.body.appendChild(el);
+})();
+
+window.openWizard = openWizard;
+window.closeWizard = closeWizard;
+window.wizardGo = wizardGo;
+window.wizardNext = wizardNext;
+window.wizardDone = wizardDone;
+window.wizardPickGender = wizardPickGender;
+window.wizardPickStyle = wizardPickStyle;
+window.wizardPickSkin = wizardPickSkin;
+window.wizardSetHeight = wizardSetHeight;
 
 // Automatically load your model file on startup (Niecee first, as always)
 const loader = new GLTFLoader();
