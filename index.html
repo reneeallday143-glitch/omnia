@@ -1,3 +1,4 @@
+<!-- Omnia VRM Studio — index v6.4 'Tabs': the 7 sidebar sections are now tabs (Face / Hands / Poses / Stances / Moves / Stage / FX). Model switcher + Katana stay always visible above the tab bar. No button, handler or model code changed — only the sidebar layout. Pairs with script v6.3.1 (logo splash + dots). -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,6 +22,13 @@
     .pose-btn { background: #1a1f2e; color: #d8deef; border: 1px solid rgba(255,255,255,0.09); border-radius: 6px; padding: 7px 8px; font-size: 11.5px; cursor: pointer; text-align: center; transition: 0.15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pose-btn:hover { background: #262d42; border-color: rgba(255,255,255,0.22); }
     .pose-btn.active { background: #2b3254; border-color: #6366f1; color: #fff; font-weight: 600; box-shadow: 0 0 0 1px #6366f1 inset; }
+
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; background: #11141d; padding: 4px 0 8px; z-index: 5; }
+    .tab-btn { background: #1a1f2e; color: #d8deef; border: 1px solid rgba(255,255,255,0.09); border-radius: 6px; padding: 7px 10px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .tab-btn:hover { background: #262d42; }
+    .tab-btn.active { background: #FF2E88; border-color: #FF2E88; color: #fff; font-weight: 600; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
   </style>
 </head>
 <body>
@@ -35,7 +43,16 @@
   </div>
 
   <div id="sidebar">
-    <div>
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" role="tab" onclick="showTab('face', this)">😊 Face</button>
+      <button class="tab-btn" role="tab" onclick="showTab('hands', this)">✌️ Hands</button>
+      <button class="tab-btn" role="tab" onclick="showTab('poses', this)">🧍 Poses</button>
+      <button class="tab-btn" role="tab" onclick="showTab('stances', this)">✨ Stances</button>
+      <button class="tab-btn" role="tab" onclick="showTab('moves', this)">💃 Moves</button>
+      <button class="tab-btn" role="tab" onclick="showTab('stage', this)">🌃 Stage</button>
+      <button class="tab-btn" role="tab" onclick="showTab('fx', this)">🌸 FX</button>
+    </div>
+    <div class="tab-panel active" id="tab-face">
       <div class="section-title">ALL FACIAL EXPRESSIONS (12)</div>
       <div class="grid-3">
         <button class="pose-btn active" onclick="setExpr('neutral', this)">😐 Neutral</button>
@@ -53,7 +70,7 @@
       </div>
     </div>
 
-    <div>
+    <div class="tab-panel" id="tab-hands">
       <div class="section-title">SIGNATURE HAND GESTURES</div>
       <div class="grid-2" id="hand-grid">
         <button class="pose-btn active" onclick="setHand('relaxed', this)">🫳 Relaxed Hands</button>
@@ -69,7 +86,7 @@
       </div>
     </div>
 
-    <div>
+    <div class="tab-panel" id="tab-poses">
       <div class="section-title">CREATOR ATTITUDE POSES</div>
       <div class="grid-2" id="attitude-grid">
         <button class="pose-btn" onclick="setHand('relaxed', this)">🧍 Arms Down (Idle)</button>
@@ -81,7 +98,7 @@
       </div>
     </div>
 
-    <div>
+    <div class="tab-panel" id="tab-stances">
       <div class="section-title">ORIGINAL OMNIA STANCES & FX</div>
       <div class="grid-2" id="stance-grid">
         <button class="pose-btn active" onclick="setStance('none', this)">🧍 Standard Grounded</button>
@@ -96,7 +113,7 @@
       </div>
     </div>
 
-    <div>
+    <div class="tab-panel" id="tab-moves">
       <div class="section-title">BODY MOVEMENTS & ACTIONS</div>
       <div class="grid-2" id="action-grid">
         <button class="pose-btn" onclick="setStance('sprint', this)">🏃 Neon Sprint</button>
@@ -116,7 +133,7 @@
       </div>
     </div>
 
-    <div>
+    <div class="tab-panel" id="tab-stage">
       <div class="section-title">CUSTOM STAGE BACKGROUNDS (ILLUSTRATED SCENES)</div>
       <div class="grid-2">
         <button class="pose-btn" onclick="setBg('cyber', this)">🌃 Cyber Tokyo Rooftop</button>
@@ -136,7 +153,7 @@
       </div>
     </div>
 
-    <div>
+    <div class="tab-panel" id="tab-fx">
       <div class="section-title">ATMOSPHERES & MOVING 3D PARTICLES</div>
       <div class="grid-2">
         <button class="pose-btn" onclick="setFx('petals', this)">🌸 Sakura Glitch (Petals)</button>
@@ -156,6 +173,20 @@
   </div>
 
 
+<script>
+  // v6.4 Tabs: one panel visible at a time. The model switcher + Katana
+  // (injected by script.js above the tab bar) stay visible on every tab.
+  window.showTab = function (id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(function (p) {
+      p.classList.toggle('active', p.id === 'tab-' + id);
+    });
+    document.querySelectorAll('.tab-btn').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    var sb = document.getElementById('sidebar');
+    if (sb) sb.scrollTop = 0;
+  };
+</script>
 <script type="importmap">
 {
   "imports": {
