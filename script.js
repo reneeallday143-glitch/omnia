@@ -1,29 +1,30 @@
-// Omnia VRM Studio — script v6.3 'Logo first': v6.2's three models, katana,
-// poses, fingers, dances and mocap are UNCHANGED — but now the Omnia logo
-// shows FIRST when the page opens, then the studio. The studio used to open
-// straight onto an empty dark stage ("Loading Niecee…") for up to ~90s while
-// the 16MB model downloads, with nothing branded on screen at all. The splash
-// is runtime-injected (no index.html change — she still pastes ONE file) and
-// draws The Slash in inline SVG (black-chrome O cut by a neon-pink katana
-// slash, #FF2E88 on black — no image file, so it can never 404). It fades
-// once a model is actually on stage, and tapping it dismisses it early.
+// Omnia VRM Studio — script v6.3.1 'Loading dots': v6.3's logo splash is
+// UNCHANGED except for one thing Niecee asked for — while the page is
+// loading, the splash no longer says "Loading Niecee…" in words. It shows a
+// ring of pink dots pulsing in sequence instead, like an app's loading
+// animation. Everything else in v6.3 (three models, katana, poses, fingers,
+// dances and mocap) is UNCHANGED. On a load failure the dots are replaced by
+// the error text in the same spot, so she always gets an explanation.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 
-// ---------- OMNIA LOGO SPLASH (v6.3) ----------
+// ---------- OMNIA LOGO SPLASH (v6.3, loading indicator v6.3.1) ----------
 // Omnia's rule: the logo shows FIRST, then the avatar. This overlay is
 // injected at module start — the earliest point reachable without an
 // index.html change (the module itself only runs once the three.js CDN
 // imports have loaded, so on a very slow connection the static page shows
 // for a second or two first; the splash still covers the long model wait).
-// It shows the loading line, fades once a model is actually on stage
+// v6.3.1: while a model loads, the splash shows NO words — just a ring of
+// 12 Omnia-pink dots pulsing in sequence (pure CSS, no image file), like an
+// app's loading animation. It fades once a model is actually on stage
 // (activateModel calls dismissSplash), and tapping it dismisses it early so
 // she can use the studio while the model still loads. On a load failure the
-// splash stays up with the error in its loading line — it never traps her:
-// the tap hint is always visible, and the same message sits in the sidebar
-// status line once she taps in.
+// dots are replaced by the error text in that same spot — it never traps
+// her on a black screen with just a spinner: the tap hint is always
+// visible, and the same message sits in the sidebar status line once she
+// taps in.
 let splashDismissed = false;
 function dismissSplash() {
   if (splashDismissed) return;
@@ -34,7 +35,30 @@ function dismissSplash() {
   el.style.pointerEvents = 'none';
   setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
 }
+// v6.3.1: the loading indicator — a ring of 12 Omnia-pink dots pulsing in
+// sequence around a circle (pure CSS, no image file, no words). Each dot's
+// pulse is staggered so the light travels around the ring, like an app's
+// loading animation. The dots are positioned with a rotate+translate
+// transform, so the pulse animation itself only changes opacity — the two
+// never fight. Built once here; the splash status slot holds it while a
+// model loads, and setModelStatus swaps in the error text on a failure.
+const OMNIA_SPLASH_SPINNER = (() => {
+  let dots = '';
+  for (let i = 0; i < 12; i++) {
+    dots += `<i style="transform:rotate(${i * 30}deg) translateY(-19px);animation-delay:${(i * 0.1).toFixed(1)}s"></i>`;
+  }
+  return `<span class="omnia-spinner" role="status" aria-label="Loading">${dots}</span>`;
+})();
 (function injectLogoSplash() {
+  // v6.3.1: the dot-ring keyframes live in the document head (not inside the
+  // splash), so replacing the spinner with an error message can never wipe
+  // the animation CSS — a later load can bring the dots back.
+  const splashStyle = document.createElement('style');
+  splashStyle.id = 'omnia-splash-style';
+  splashStyle.textContent = '@keyframes omniaDotPulse{0%,100%{opacity:.15}50%{opacity:1}}'
+    + '.omnia-spinner{position:relative;display:block;width:46px;height:46px}'
+    + '.omnia-spinner i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#FF2E88;box-shadow:0 0 8px rgba(255,46,136,.8);animation:omniaDotPulse 1.2s ease-in-out infinite}';
+  document.head.appendChild(splashStyle);
   const el = document.createElement('div');
   el.id = 'omnia-splash';
   el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;transition:opacity .6s ease;font-family:\'Segoe UI\',system-ui,sans-serif;';
@@ -68,7 +92,7 @@ function dismissSplash() {
 </svg>
 <div style="font-size:34px;font-weight:800;letter-spacing:.5em;margin-left:.5em;color:#fff;text-shadow:0 0 18px rgba(255,46,136,.65)">OMNIA</div>
 <div style="font-size:12px;letter-spacing:.4em;margin-left:.4em;color:#FF2E88">VRM STUDIO</div>
-<div id="omnia-splash-status" style="font-size:13px;color:#f0abfc;min-height:18px;max-width:80vw;text-align:center;padding:0 20px">Loading Niecee…</div>
+<div id="omnia-splash-status" style="font-size:13px;color:#f0abfc;min-height:48px;max-width:80vw;text-align:center;padding:0 20px;display:flex;align-items:center;justify-content:center">${OMNIA_SPLASH_SPINNER}</div>
 <div style="font-size:11px;color:#8b93b0">Tap anywhere to enter</div>`;
   el.addEventListener('click', dismissSplash);
   document.body.appendChild(el);
@@ -558,11 +582,20 @@ const CAMERA_FACE = {
 
 function setModelStatus(msg) {
   if (modelStatusEl) modelStatusEl.textContent = msg;
-  // v6.3: mirror the status into the splash while it is still up, so a load
-  // failure reaches her even before she taps in.
+  // v6.3.1: the splash shows dots, not words, while a model loads — so a
+  // "Loading …" message only means "keep the dots showing". A load failure
+  // is different: the dots are replaced by the error text in that same
+  // spot, so she always gets an explanation and the splash never traps
+  // her on a black screen with just a spinner. (If a new load starts after
+  // an error, the dots come back.)
   if (!splashDismissed) {
     const s = document.getElementById('omnia-splash-status');
-    if (s) s.textContent = msg || 'Loading…';
+    if (!s) return;
+    if (msg && msg.indexOf('Could not load') !== -1) {
+      s.textContent = msg;
+    } else if (!s.querySelector('.omnia-spinner')) {
+      s.innerHTML = OMNIA_SPLASH_SPINNER;
+    }
   }
 }
 
