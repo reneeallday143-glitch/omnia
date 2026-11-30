@@ -1,4 +1,4 @@
-<!-- Omnia VRM Studio — index v6.6 'Create your avatar': v6.5's 7 dropdown accordion rows are UNCHANGED. New: the wizard styles (panel, cards, glowing arrow) and a "Create your avatar" button at the top of the sidebar that reopens the wizard. No button, handler or model code changed — only the wizard additions. Pairs with script v6.6 (logo-only splash + wizard). -->
+<!-- Omnia VRM Studio — index v6.7 'Create your avatar, full-screen': v6.6's 7 dropdown accordion rows, reopen button and phone layout are UNCHANGED. New: the wizard styles are full-screen — one big opaque create screen (no avatar visible until Done / Skip), plain cards, fixed glowing arrow, a small persistent Omnia logo mark top-left on every screen after the splash, and the music mute button top-right. No button, handler or model code changed — only the wizard styles. Pairs with script v6.7. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,47 +30,79 @@
     .acc-row.active .chev { color: #fff; transform: rotate(180deg); }
     .acc-panel { display: none; }
     .acc-panel.active { display: block; }
-    /* ---------- CREATE YOUR AVATAR WIZARD (v6.6) ---------- */
-    /* The wizard panel sits on the right over the sidebar so the model
-       stays visible on stage while you pick; on a phone it becomes a
-       bottom sheet so the model shows above it. The glowing pink arrow
-       is bottom-right on desktop, bottom-centre on phone. */
-    #omnia-wizard { position: fixed; inset: 0; z-index: 9998; display: flex; justify-content: flex-end; pointer-events: none; }
+    /* ---------- CREATE YOUR AVATAR WIZARD (v6.7) ---------- */
+    /* Niecee's correction of v6.6: the wizard is ONE BIG FULL-SCREEN page
+       — after the logo splash, no avatar shows yet. The wizard covers the
+       whole screen with an opaque background; the stage is hidden while
+       any create page is open (body.wizard-open hides #stage-wrap with
+       visibility:hidden, NOT display:none — the renderer sizes itself
+       from stageWrap.clientWidth/Height, and display:none would zero
+       those and break the camera on the next resize). The avatar pops up
+       only when the wizard closes (Done or Skip). Cards say plain
+       "Male" / "Female" / "Non-binary" and "Anime" / "Realistic" / "2D"
+       — no subtitles; a not-built combo explains itself when tapped.
+       The glowing pink arrow is fixed bottom-right on desktop,
+       bottom-centre on phone. */
+    #omnia-wizard { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; background: #0b0e16; pointer-events: auto; }
     #omnia-wizard.hidden { display: none; }
-    .wiz-panel { pointer-events: auto; width: min(480px, 100vw); height: 100%; background: #11141d; border-left: 1px solid rgba(255,255,255,0.1); padding: 18px 18px 120px; overflow-y: auto; position: relative; display: flex; flex-direction: column; gap: 14px; }
-    .wiz-page { display: none; flex-direction: column; gap: 14px; }
+    body.wizard-open #stage-wrap { visibility: hidden; }
+    .wiz-panel { pointer-events: auto; width: min(920px, 94vw); max-height: 94vh; background: transparent; border: none; padding: 28px 28px 130px; overflow-y: auto; position: relative; display: flex; flex-direction: column; gap: 18px; }
+    .wiz-page { display: none; flex-direction: column; gap: 18px; }
     .wiz-page.active { display: flex; }
-    .wiz-steps { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FF2E88; text-transform: uppercase; }
-    .wiz-title { font-size: 22px; font-weight: 800; color: #fff; }
-    .wiz-sub { font-size: 13px; color: #8b93b0; line-height: 1.45; }
-    .wiz-note { font-size: 12.5px; color: #f0abfc; line-height: 1.45; min-height: 18px; }
-    .wiz-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .wiz-card { background: #1a1f2e; color: #d8deef; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 16px 8px; font-size: 13px; cursor: pointer; text-align: center; }
+    .wiz-steps { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #FF2E88; text-transform: uppercase; }
+    .wiz-title { font-size: 34px; font-weight: 800; color: #fff; }
+    .wiz-sub { font-size: 15px; color: #8b93b0; line-height: 1.45; }
+    .wiz-note { font-size: 14px; color: #f0abfc; line-height: 1.45; min-height: 20px; }
+    .wiz-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .wiz-card { background: #1a1f2e; color: #d8deef; border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 30px 12px; font-size: 15px; cursor: pointer; text-align: center; }
     .wiz-card:hover { background: #262d42; }
-    .wiz-card .ico { font-size: 30px; display: block; margin-bottom: 6px; }
-    .wiz-card .nm { font-size: 14px; font-weight: 600; display: block; }
-    .wiz-card .st { font-size: 10.5px; color: #8b93b0; margin-top: 5px; line-height: 1.35; display: block; }
-    .wiz-card.picked { border-color: #FF2E88; background: #2b1530; box-shadow: 0 0 0 1px #FF2E88 inset; }
+    .wiz-card .ico { font-size: 42px; display: block; margin-bottom: 10px; }
+    .wiz-card .nm { font-size: 20px; font-weight: 700; display: block; }
+    /* The "ominous glow": the picked card lights up with a dramatic
+       pulsing pink neon glow around it — not a flat plain highlight.
+       The glow is an animated drop-shadow filter, so the card's border
+       and inset ring stay put while the halo breathes. Hover (desktop
+       only, so touch never gets a stuck glow) is a softer still version. */
+    @keyframes wizPickGlow { 0%,100% { filter: drop-shadow(0 0 6px rgba(255,46,136,.65)) drop-shadow(0 0 18px rgba(255,46,136,.35)); } 50% { filter: drop-shadow(0 0 14px rgba(255,46,136,.95)) drop-shadow(0 0 42px rgba(255,46,136,.55)); } }
+    .wiz-card.picked { border-color: #FF2E88; background: #2b1530; box-shadow: 0 0 0 1px #FF2E88 inset; animation: wizPickGlow 1.6s ease-in-out infinite; }
     .wiz-card.unbuilt { opacity: 0.55; }
-    .wiz-card.unbuilt .st { color: #f0abfc; }
-    .wiz-back { background: none; border: none; color: #8b93b0; font-size: 13px; cursor: pointer; text-align: left; padding: 0; }
-    .wiz-skip { background: none; border: none; color: #8b93b0; font-size: 12px; cursor: pointer; text-decoration: underline; text-align: left; padding: 0; }
+    @media (hover: hover) {
+      .wiz-card:hover { filter: drop-shadow(0 0 6px rgba(255,46,136,.4)) drop-shadow(0 0 16px rgba(255,46,136,.2)); }
+      .wiz-swatch:hover { filter: drop-shadow(0 0 6px rgba(255,46,136,.45)); }
+    }
+    .wiz-back { background: none; border: none; color: #8b93b0; font-size: 14px; cursor: pointer; text-align: left; padding: 0; }
+    .wiz-skip { background: none; border: none; color: #8b93b0; font-size: 13px; cursor: pointer; text-decoration: underline; text-align: left; padding: 0; }
     .wiz-swatches { display: flex; gap: 10px; }
     .wiz-swatch { width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); cursor: pointer; padding: 0; }
-    .wiz-swatch.picked { border-color: #FF2E88; box-shadow: 0 0 0 2px #FF2E88; }
+    .wiz-swatch.picked { border-color: #FF2E88; box-shadow: 0 0 0 2px #FF2E88; animation: wizPickGlow 1.6s ease-in-out infinite; }
     .wiz-next-chip { display: inline-block; background: #1a1f2e; border: 1px dashed rgba(255,255,255,0.18); color: #8b93b0; border-radius: 16px; padding: 6px 11px; font-size: 12px; margin: 0 6px 6px 0; }
     #wiz-height { width: 100%; accent-color: #FF2E88; }
-    .wiz-next, .wiz-done { position: absolute; right: 18px; bottom: 18px; height: 56px; border: none; background: #FF2E88; color: #fff; cursor: pointer; box-shadow: 0 0 18px rgba(255,46,136,.75), 0 0 42px rgba(255,46,136,.35); animation: wizGlow 1.6s ease-in-out infinite; }
+    .wiz-next, .wiz-done { position: fixed; right: 28px; bottom: 28px; height: 56px; border: none; background: #FF2E88; color: #fff; cursor: pointer; box-shadow: 0 0 18px rgba(255,46,136,.75), 0 0 42px rgba(255,46,136,.35); animation: wizGlow 1.6s ease-in-out infinite; }
     .wiz-next { width: 56px; border-radius: 50%; font-size: 24px; line-height: 1; }
     .wiz-done { border-radius: 28px; padding: 0 24px; font-size: 15px; font-weight: 700; }
     @keyframes wizGlow { 0%,100% { box-shadow: 0 0 14px rgba(255,46,136,.6), 0 0 30px rgba(255,46,136,.25); } 50% { box-shadow: 0 0 26px rgba(255,46,136,.95), 0 0 60px rgba(255,46,136,.5); } }
     .wiz-next:disabled { background: #2d3248; color: #8b93b0; box-shadow: none; animation: none; cursor: not-allowed; }
     .wiz-next.hidden, .wiz-done.hidden { display: none; }
+    #omnia-logo-mark { position: fixed; top: 14px; left: 14px; z-index: 9999; width: 44px; height: 41px; pointer-events: none; }
+    #omnia-logo-mark.hidden { display: none; }
+    #omnia-logo-mark svg { width: 100%; height: 100%; display: block; }
+    /* Mute button (v6.7, the icebreaker music): fixed top-right, clear of
+       the top-left logo. On desktop it sits at the stage's top-right
+       corner — right:494px is the 480px sidebar + 14px, so it never
+       covers the sidebar's "Create your avatar" button. On phone the
+       layout stacks, so plain right:14px is the screen's top-right. */
+    #omnia-music-btn { position: fixed; top: 14px; right: 494px; z-index: 9999; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18); background: rgba(17,20,29,0.85); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+    #omnia-music-btn.hidden { display: none; }
+    #omnia-music-btn.muted { opacity: 0.55; }
     #wizard-open-btn { width: 100%; background: #FF2E88; color: #fff; border: none; border-radius: 6px; padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
     #wizard-open-btn:hover { background: #e0267a; }
     @media (max-width: 640px) {
-      #omnia-wizard { align-items: flex-end; }
-      .wiz-panel { width: 100vw; height: 68vh; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); border-radius: 16px 16px 0 0; }
+      #omnia-music-btn { right: 14px; top: 10px; }
+      #omnia-logo-mark { width: 36px; height: 34px; top: 10px; left: 10px; }
+      .wiz-panel { width: 100vw; max-height: none; height: 100%; padding: 56px 20px 130px; }
+      .wiz-title { font-size: 28px; }
+      .wiz-cards { grid-template-columns: 1fr; }
+      .wiz-card { padding: 20px 12px; }
       .wiz-next, .wiz-done { left: 50%; right: auto; transform: translateX(-50%); }
     }
     /* ---------- PHONE LAYOUT (v6.6) ---------- */
