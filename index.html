@@ -1,4 +1,4 @@
-<!-- Omnia VRM Studio — index v6.7 'Create your avatar, full-screen': v6.6's 7 dropdown accordion rows, reopen button and phone layout are UNCHANGED. New: the wizard styles are full-screen — one big opaque create screen (no avatar visible until Done / Skip), plain cards, fixed glowing arrow, a small persistent Omnia logo mark top-left on every screen after the splash, and the music mute button top-right. No button, handler or model code changed — only the wizard styles. Pairs with script v6.7. -->
+<!-- Omnia VRM Studio — index v6.7.1 'avatar appears from the style page on': v6.7's 7 dropdown accordion rows, reopen button and phone layout are UNCHANGED. New: from the style page on, the wizard becomes a right-hand panel and the avatar shows on the stage beside it (page 1 stays full-screen with no avatar); the stage-hide rule is split-aware, and a 'No model for this yet' note covers the stage area for Non-binary. No button, handler or model code changed — only the wizard styles. Pairs with script v6.7.1. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,7 +30,12 @@
     .acc-row.active .chev { color: #fff; transform: rotate(180deg); }
     .acc-panel { display: none; }
     .acc-panel.active { display: block; }
-    /* ---------- CREATE YOUR AVATAR WIZARD (v6.7) ---------- */
+    /* ---------- CREATE YOUR AVATAR WIZARD (v6.7.1) ---------- */
+    /* v6.7.1: page 1 stays ONE BIG FULL-SCREEN page (no avatar). From
+       page 2 on, the wizard becomes a right-hand panel and the avatar
+       shows on the stage beside it — the split rules at the end of this
+       block (body.wizard-split). Non-binary has no model: the stage area
+       shows the honest #wiz-nomodel note instead of a wrong model. */
     /* Niecee's correction of v6.6: the wizard is ONE BIG FULL-SCREEN page
        — after the logo splash, no avatar shows yet. The wizard covers the
        whole screen with an opaque background; the stage is hidden while
@@ -45,7 +50,7 @@
        bottom-centre on phone. */
     #omnia-wizard { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; background: #0b0e16; pointer-events: auto; }
     #omnia-wizard.hidden { display: none; }
-    body.wizard-open #stage-wrap { visibility: hidden; }
+    body.wizard-open:not(.wizard-split) #stage-wrap { visibility: hidden; }
     .wiz-panel { pointer-events: auto; width: min(920px, 94vw); max-height: 94vh; background: transparent; border: none; padding: 28px 28px 130px; overflow-y: auto; position: relative; display: flex; flex-direction: column; gap: 18px; }
     .wiz-page { display: none; flex-direction: column; gap: 18px; }
     .wiz-page.active { display: flex; }
@@ -104,6 +109,48 @@
       .wiz-cards { grid-template-columns: 1fr; }
       .wiz-card { padding: 20px 12px; }
       .wiz-next, .wiz-done { left: 50%; right: auto; transform: translateX(-50%); }
+    }
+
+    /* ---------- SPLIT MODE (v6.7.1) ---------- */
+    /* From the style page onward: the wizard is a right-hand panel over
+       the sidebar (v6.6's split layout) and the stage shows on the left,
+       so she can watch the model change while she styles it. The
+       container goes transparent with pointer-events none (clicks pass
+       through to the stage); only the panel takes taps. The panel is
+       narrower than the full-screen one, so titles/cards shrink to the
+       v6.6 sizes. The fixed glowing arrow stays bottom-right — it lands
+       inside the panel's bottom-right corner. */
+    #omnia-wizard.split { justify-content: flex-end; background: transparent; pointer-events: none; }
+    #omnia-wizard.split .wiz-panel { pointer-events: auto; width: min(480px, 100vw); height: 100%; max-height: none; background: #11141d; border-left: 1px solid rgba(255,255,255,0.1); padding: 18px 18px 120px; gap: 14px; }
+    #omnia-wizard.split .wiz-page { gap: 14px; }
+    #omnia-wizard.split .wiz-steps { font-size: 11px; }
+    #omnia-wizard.split .wiz-title { font-size: 22px; }
+    #omnia-wizard.split .wiz-sub { font-size: 13px; }
+    #omnia-wizard.split .wiz-note { font-size: 12.5px; min-height: 18px; }
+    #omnia-wizard.split .wiz-cards { gap: 8px; }
+    #omnia-wizard.split .wiz-card { padding: 16px 8px; font-size: 13px; border-radius: 10px; }
+    #omnia-wizard.split .wiz-card .ico { font-size: 30px; margin-bottom: 6px; }
+    #omnia-wizard.split .wiz-card .nm { font-size: 14px; font-weight: 600; }
+    /* The honest "no model" note (v6.7.1): Non-binary has no model, so
+       on pages 2-3 the stage area — the left side, beside the panel —
+       shows this instead of a wrong model. Opaque, so the model loaded
+       at startup stays hidden behind it. Display-only: pointer-events
+       none, so the stage's own controls still take taps. */
+    #wiz-nomodel { display: none; position: absolute; top: 0; left: 0; bottom: 0; width: calc(100% - 480px); background: #0b0e16; align-items: center; justify-content: center; pointer-events: none; z-index: 1; }
+    #wiz-nomodel.show { display: flex; }
+    .wiz-nomodel-inner { max-width: 420px; padding: 24px; text-align: center; }
+    .wiz-nomodel-title { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .wiz-nomodel-text { font-size: 15px; color: #8b93b0; line-height: 1.5; }
+    @media (max-width: 640px) {
+      /* Phone split: the panel becomes a bottom sheet (v6.6) and the
+         model shows above it; the no-model note covers the visible
+         stage band at the top (the sheet is 68vh, so 32vh shows). */
+      #omnia-wizard.split { align-items: flex-end; }
+      #omnia-wizard.split .wiz-panel { width: 100vw; height: 68vh; max-height: 68vh; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); border-radius: 16px 16px 0 0; padding: 18px 20px 120px; }
+      #wiz-nomodel { width: 100%; height: 32vh; bottom: auto; }
+      .wiz-nomodel-inner { padding: 12px; }
+      .wiz-nomodel-title { font-size: 18px; }
+      .wiz-nomodel-text { font-size: 13px; }
     }
     /* ---------- PHONE LAYOUT (v6.6) ---------- */
     /* The studio was desktop-only: on a phone the 480px sidebar overflowed
