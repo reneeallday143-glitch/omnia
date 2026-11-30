@@ -1,4 +1,4 @@
-<!-- Omnia VRM Studio — index v6.4 'Tabs': the 7 sidebar sections are now tabs (Face / Hands / Poses / Stances / Moves / Stage / FX). Model switcher + Katana stay always visible above the tab bar. No button, handler or model code changed — only the sidebar layout. Pairs with script v6.3.1 (logo splash + dots). -->
+<!-- Omnia VRM Studio — index v6.6 'Create your avatar': v6.5's 7 dropdown accordion rows are UNCHANGED. New: the wizard styles (panel, cards, glowing arrow) and a "Create your avatar" button at the top of the sidebar that reopens the wizard. No button, handler or model code changed — only the wizard additions. Pairs with script v6.6 (logo-only splash + wizard). -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,12 +23,68 @@
     .pose-btn:hover { background: #262d42; border-color: rgba(255,255,255,0.22); }
     .pose-btn.active { background: #2b3254; border-color: #6366f1; color: #fff; font-weight: 600; box-shadow: 0 0 0 1px #6366f1 inset; }
 
-    .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; background: #11141d; padding: 4px 0 8px; z-index: 5; }
-    .tab-btn { background: #1a1f2e; color: #d8deef; border: 1px solid rgba(255,255,255,0.09); border-radius: 6px; padding: 7px 10px; font-size: 12px; cursor: pointer; white-space: nowrap; }
-    .tab-btn:hover { background: #262d42; }
-    .tab-btn.active { background: #FF2E88; border-color: #FF2E88; color: #fff; font-weight: 600; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .acc-row { display: flex; justify-content: space-between; align-items: center; width: 100%; background: #1a1f2e; color: #d8deef; border: 1px solid rgba(255,255,255,0.09); border-radius: 6px; padding: 10px 12px; font-size: 13px; cursor: pointer; text-align: left; }
+    .acc-row:hover { background: #262d42; }
+    .acc-row .chev { font-size: 16px; line-height: 1; color: #8b93b0; transition: transform 0.2s; }
+    .acc-row.active { background: #FF2E88; border-color: #FF2E88; color: #fff; font-weight: 600; }
+    .acc-row.active .chev { color: #fff; transform: rotate(180deg); }
+    .acc-panel { display: none; }
+    .acc-panel.active { display: block; }
+    /* ---------- CREATE YOUR AVATAR WIZARD (v6.6) ---------- */
+    /* The wizard panel sits on the right over the sidebar so the model
+       stays visible on stage while you pick; on a phone it becomes a
+       bottom sheet so the model shows above it. The glowing pink arrow
+       is bottom-right on desktop, bottom-centre on phone. */
+    #omnia-wizard { position: fixed; inset: 0; z-index: 9998; display: flex; justify-content: flex-end; pointer-events: none; }
+    #omnia-wizard.hidden { display: none; }
+    .wiz-panel { pointer-events: auto; width: min(480px, 100vw); height: 100%; background: #11141d; border-left: 1px solid rgba(255,255,255,0.1); padding: 18px 18px 120px; overflow-y: auto; position: relative; display: flex; flex-direction: column; gap: 14px; }
+    .wiz-page { display: none; flex-direction: column; gap: 14px; }
+    .wiz-page.active { display: flex; }
+    .wiz-steps { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FF2E88; text-transform: uppercase; }
+    .wiz-title { font-size: 22px; font-weight: 800; color: #fff; }
+    .wiz-sub { font-size: 13px; color: #8b93b0; line-height: 1.45; }
+    .wiz-note { font-size: 12.5px; color: #f0abfc; line-height: 1.45; min-height: 18px; }
+    .wiz-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .wiz-card { background: #1a1f2e; color: #d8deef; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 16px 8px; font-size: 13px; cursor: pointer; text-align: center; }
+    .wiz-card:hover { background: #262d42; }
+    .wiz-card .ico { font-size: 30px; display: block; margin-bottom: 6px; }
+    .wiz-card .nm { font-size: 14px; font-weight: 600; display: block; }
+    .wiz-card .st { font-size: 10.5px; color: #8b93b0; margin-top: 5px; line-height: 1.35; display: block; }
+    .wiz-card.picked { border-color: #FF2E88; background: #2b1530; box-shadow: 0 0 0 1px #FF2E88 inset; }
+    .wiz-card.unbuilt { opacity: 0.55; }
+    .wiz-card.unbuilt .st { color: #f0abfc; }
+    .wiz-back { background: none; border: none; color: #8b93b0; font-size: 13px; cursor: pointer; text-align: left; padding: 0; }
+    .wiz-skip { background: none; border: none; color: #8b93b0; font-size: 12px; cursor: pointer; text-decoration: underline; text-align: left; padding: 0; }
+    .wiz-swatches { display: flex; gap: 10px; }
+    .wiz-swatch { width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); cursor: pointer; padding: 0; }
+    .wiz-swatch.picked { border-color: #FF2E88; box-shadow: 0 0 0 2px #FF2E88; }
+    .wiz-next-chip { display: inline-block; background: #1a1f2e; border: 1px dashed rgba(255,255,255,0.18); color: #8b93b0; border-radius: 16px; padding: 6px 11px; font-size: 12px; margin: 0 6px 6px 0; }
+    #wiz-height { width: 100%; accent-color: #FF2E88; }
+    .wiz-next, .wiz-done { position: absolute; right: 18px; bottom: 18px; height: 56px; border: none; background: #FF2E88; color: #fff; cursor: pointer; box-shadow: 0 0 18px rgba(255,46,136,.75), 0 0 42px rgba(255,46,136,.35); animation: wizGlow 1.6s ease-in-out infinite; }
+    .wiz-next { width: 56px; border-radius: 50%; font-size: 24px; line-height: 1; }
+    .wiz-done { border-radius: 28px; padding: 0 24px; font-size: 15px; font-weight: 700; }
+    @keyframes wizGlow { 0%,100% { box-shadow: 0 0 14px rgba(255,46,136,.6), 0 0 30px rgba(255,46,136,.25); } 50% { box-shadow: 0 0 26px rgba(255,46,136,.95), 0 0 60px rgba(255,46,136,.5); } }
+    .wiz-next:disabled { background: #2d3248; color: #8b93b0; box-shadow: none; animation: none; cursor: not-allowed; }
+    .wiz-next.hidden, .wiz-done.hidden { display: none; }
+    #wizard-open-btn { width: 100%; background: #FF2E88; color: #fff; border: none; border-radius: 6px; padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    #wizard-open-btn:hover { background: #e0267a; }
+    @media (max-width: 640px) {
+      #omnia-wizard { align-items: flex-end; }
+      .wiz-panel { width: 100vw; height: 68vh; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); border-radius: 16px 16px 0 0; }
+      .wiz-next, .wiz-done { left: 50%; right: auto; transform: translateX(-50%); }
+    }
+    /* ---------- PHONE LAYOUT (v6.6) ---------- */
+    /* The studio was desktop-only: on a phone the 480px sidebar overflowed
+       off-screen and the stage was squeezed away, so the wizard's bottom
+       sheet showed the sidebar above it instead of the model. On narrow
+       screens the layout stacks — stage on top, sidebar below — so the
+       sheet leaves the model visible above it, and the studio itself is
+       usable on a phone. Desktop is untouched (media query only). */
+    @media (max-width: 640px) {
+      body { flex-direction: column; overflow-y: auto; height: auto; min-height: 100vh; }
+      #stage-wrap { flex: none; width: 100%; height: 42vh; }
+      #sidebar { width: 100%; height: auto; min-height: 58vh; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); overflow-y: visible; }
+    }
   </style>
 </head>
 <body>
@@ -43,16 +99,9 @@
   </div>
 
   <div id="sidebar">
-    <div class="tab-bar" role="tablist">
-      <button class="tab-btn active" role="tab" onclick="showTab('face', this)">😊 Face</button>
-      <button class="tab-btn" role="tab" onclick="showTab('hands', this)">✌️ Hands</button>
-      <button class="tab-btn" role="tab" onclick="showTab('poses', this)">🧍 Poses</button>
-      <button class="tab-btn" role="tab" onclick="showTab('stances', this)">✨ Stances</button>
-      <button class="tab-btn" role="tab" onclick="showTab('moves', this)">💃 Moves</button>
-      <button class="tab-btn" role="tab" onclick="showTab('stage', this)">🌃 Stage</button>
-      <button class="tab-btn" role="tab" onclick="showTab('fx', this)">🌸 FX</button>
-    </div>
-    <div class="tab-panel active" id="tab-face">
+    <button id="wizard-open-btn" onclick="openWizard()">🎨 Create your avatar</button>
+    <button class="acc-row active" onclick="toggleRow('face', this)"><span>😊 Face</span><span class="chev">⌄</span></button>
+    <div class="acc-panel active" id="row-face">
       <div class="section-title">ALL FACIAL EXPRESSIONS (12)</div>
       <div class="grid-3">
         <button class="pose-btn active" onclick="setExpr('neutral', this)">😐 Neutral</button>
@@ -70,7 +119,8 @@
       </div>
     </div>
 
-    <div class="tab-panel" id="tab-hands">
+    <button class="acc-row" onclick="toggleRow('hands', this)"><span>✌️ Hands</span><span class="chev">⌄</span></button>
+    <div class="acc-panel" id="row-hands">
       <div class="section-title">SIGNATURE HAND GESTURES</div>
       <div class="grid-2" id="hand-grid">
         <button class="pose-btn active" onclick="setHand('relaxed', this)">🫳 Relaxed Hands</button>
@@ -86,7 +136,8 @@
       </div>
     </div>
 
-    <div class="tab-panel" id="tab-poses">
+    <button class="acc-row" onclick="toggleRow('poses', this)"><span>🧍 Poses</span><span class="chev">⌄</span></button>
+    <div class="acc-panel" id="row-poses">
       <div class="section-title">CREATOR ATTITUDE POSES</div>
       <div class="grid-2" id="attitude-grid">
         <button class="pose-btn" onclick="setHand('relaxed', this)">🧍 Arms Down (Idle)</button>
@@ -98,7 +149,8 @@
       </div>
     </div>
 
-    <div class="tab-panel" id="tab-stances">
+    <button class="acc-row" onclick="toggleRow('stances', this)"><span>✨ Stances</span><span class="chev">⌄</span></button>
+    <div class="acc-panel" id="row-stances">
       <div class="section-title">ORIGINAL OMNIA STANCES & FX</div>
       <div class="grid-2" id="stance-grid">
         <button class="pose-btn active" onclick="setStance('none', this)">🧍 Standard Grounded</button>
@@ -113,7 +165,8 @@
       </div>
     </div>
 
-    <div class="tab-panel" id="tab-moves">
+    <button class="acc-row" onclick="toggleRow('moves', this)"><span>💃 Moves</span><span class="chev">⌄</span></button>
+    <div class="acc-panel" id="row-moves">
       <div class="section-title">BODY MOVEMENTS & ACTIONS</div>
       <div class="grid-2" id="action-grid">
         <button class="pose-btn" onclick="setStance('sprint', this)">🏃 Neon Sprint</button>
@@ -133,7 +186,8 @@
       </div>
     </div>
 
-    <div class="tab-panel" id="tab-stage">
+    <button class="acc-row" onclick="toggleRow('stage', this)"><span>🌃 Stage</span><span class="chev">⌄</span></button>
+    <div class="acc-panel" id="row-stage">
       <div class="section-title">CUSTOM STAGE BACKGROUNDS (ILLUSTRATED SCENES)</div>
       <div class="grid-2">
         <button class="pose-btn" onclick="setBg('cyber', this)">🌃 Cyber Tokyo Rooftop</button>
@@ -153,7 +207,8 @@
       </div>
     </div>
 
-    <div class="tab-panel" id="tab-fx">
+    <button class="acc-row" onclick="toggleRow('fx', this)"><span>🌸 FX</span><span class="chev">⌄</span></button>
+    <div class="acc-panel" id="row-fx">
       <div class="section-title">ATMOSPHERES & MOVING 3D PARTICLES</div>
       <div class="grid-2">
         <button class="pose-btn" onclick="setFx('petals', this)">🌸 Sakura Glitch (Petals)</button>
@@ -174,17 +229,28 @@
 
 
 <script>
-  // v6.4 Tabs: one panel visible at a time. The model switcher + Katana
-  // (injected by script.js above the tab bar) stay visible on every tab.
-  window.showTab = function (id, btn) {
-    document.querySelectorAll('.tab-panel').forEach(function (p) {
-      p.classList.toggle('active', p.id === 'tab-' + id);
+  // v6.5 Accordion rows: one section open at a time. Tapping the open
+  // row closes it. The model switcher + Katana (injected by script.js
+  // above the rows) stay visible on every row. Opening a row scrolls
+  // the sidebar so the row sits at the top of its list.
+  window.toggleRow = function (id, btn) {
+    var panel = document.getElementById('row-' + id);
+    var wasOpen = panel.classList.contains('active');
+    document.querySelectorAll('.acc-panel').forEach(function (p) {
+      p.classList.remove('active');
     });
-    document.querySelectorAll('.tab-btn').forEach(function (b) {
-      b.classList.toggle('active', b === btn);
+    document.querySelectorAll('.acc-row').forEach(function (b) {
+      b.classList.remove('active');
     });
-    var sb = document.getElementById('sidebar');
-    if (sb) sb.scrollTop = 0;
+    if (!wasOpen) {
+      panel.classList.add('active');
+      btn.classList.add('active');
+      var sb = document.getElementById('sidebar');
+      if (sb) {
+        var top = btn.getBoundingClientRect().top - sb.getBoundingClientRect().top + sb.scrollTop - 12;
+        sb.scrollTop = top;
+      }
+    }
   };
 </script>
 <script type="importmap">
