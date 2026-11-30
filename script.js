@@ -1,11 +1,16 @@
-// Omnia VRM Studio — script v6.6 'Create your avatar': the v6.3.2 splash
-// (logo only, pink dot ring) and everything in it (three models, katana,
-// poses, fingers, dances and mocap) is UNCHANGED. New in v6.6: the
-// "Create your avatar" wizard — after the splash fades, the app walks you
-// through Male / Female / Non-binary, then Anime / Realistic / 2D, then
-// styling (skin tone + height that really change the model). Combos with
-// no model say so honestly on their card and never load a wrong model or
-// a fake. Pairs with index v6.6 (wizard styles + reopen button).
+// Omnia VRM Studio — script v6.7 'Create your avatar, full-screen':
+// Niecee's correction of v6.6 — after the logo splash, the 3D avatar must
+// NOT show yet. The wizard is ONE BIG FULL-SCREEN page: "Choose gender"
+// (plain Male / Female / Non-binary, no subtitles), then the style page
+// (plain Anime / Realistic / 2D), then styling. The avatar pops up only
+// after Done / Skip. Also new: after the splash fades, the Omnia logo
+// (The Slash, same SVG as the splash) stays small in the upper-left
+// corner on every screen after that — wizard pages and studio. And "the
+// icebreaker": background music while you create your avatar — a
+// nostalgic WebAudio loop, no audio file, starts on the first tap, with
+// a speaker button top-right to mute it. Everything
+// else in v6.6 (logo-only splash, three models, katana, poses, fingers,
+// dances, mocap, skin tone + height) is UNCHANGED. Pairs with index v6.7.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -33,6 +38,13 @@ let splashDismissed = false;
 function dismissSplash() {
   if (splashDismissed) return;
   splashDismissed = true;
+  // v6.7: the splash is clearing — the small Slash mark takes over in
+  // the upper-left corner and stays there on every screen after this.
+  const _lm = document.getElementById('omnia-logo-mark');
+  if (_lm) _lm.classList.remove('hidden');
+  // v6.7: same moment, the music mute button appears top-right.
+  const _mb = document.getElementById('omnia-music-btn');
+  if (_mb) _mb.classList.remove('hidden');
   const el = document.getElementById('omnia-splash');
   if (!el) return;
   el.style.opacity = '0';
@@ -702,29 +714,72 @@ window.switchModel = (key) => { loadModel(key); };
   modelStatusEl = document.getElementById('model-status');
 })();
 
-// ===== CREATE YOUR AVATAR WIZARD (v6.6) =====
-// Niecee's flow: the app opens on "Create your avatar", one page at a
-// time — (1) Male / Female / Non-binary, (2) Anime / Realistic / 2D,
-// (3) style the character. Only the three REAL models exist, so a
-// gender+style combo with no model says so honestly on its card and never
-// loads a wrong model or a fake. Page 3 ships ONLY controls that really
-// change the model: skin tone (tint the skin material) and height (scale
-// the model). Hairstyle / eyes / lips / eyebrows / ears / nose need new
-// assets that do not exist yet — they are listed as "coming next", never
-// as dead buttons that do nothing.
-// The wizard opens once, right after the logo splash fades (see
-// maybeOpenWizard, called from activateModel), and a "Create your avatar"
-// button in the sidebar reopens it any time. The panel sits on the right
-// over the sidebar so the model stays visible on stage while you pick;
-// on a phone it becomes a bottom sheet so the model shows above it.
+// ===== CREATE YOUR AVATAR WIZARD (v6.7) =====
+// Niecee's correction of v6.6: after the logo splash, the 3D avatar must
+// NOT show yet. Instead there is ONE BIG FULL-SCREEN page that says
+// "Create your avatar" — a grid of Male / Female / Non-binary, plain
+// labels, no subtitles — then the style page, then styling. Only AFTER
+// the create pages (Done, or Skip) does the avatar itself pop up.
+// So the wizard is a full-screen opaque screen: while any wizard page is
+// open the stage is hidden (body.wizard-open hides #stage-wrap —
+// visibility:hidden, NOT display:none: the renderer sizes itself from
+// stageWrap.clientWidth/Height, and display:none would zero those and
+// break the camera on the next resize). The model still loads behind the
+// wizard (it has to, so skin tone + height apply), but nothing of it is
+// visible or painted until the wizard closes.
+// Cards say PLAIN "Male" / "Female" / "Non-binary" and "Anime" /
+// "Realistic" / "2D" — no model names, no "ready now" subtitles. A
+// combo with no model still says so honestly, but only as an explanation
+// shown when you tap it: the arrow stays disabled and no wrong model
+// ever loads. Page 3 is unchanged from v6.6 (skin tone + height that
+// really change the model; hairstyle / eyes / lips / eyebrows / ears /
+// nose are "coming next", never dead buttons) — except one line: the old
+// "tap one, watch her change" is gone, because in v6.7 the model is
+// hidden while you pick, so there is nothing to watch until Done.
 
-// gender -> style -> real model key (null = not built yet)
+// (v6.7, second pass) Page 1's heading is just "Choose gender" — plain,
+// nothing extra. And the Omnia logo stays on screen after the splash
+// fades: a small Slash mark, top-left, on every screen after that (all
+// wizard pages and the studio). It reuses the splash's Slash SVG exactly
+// (same shapes and gradients, ids renamed so the two copies never clash)
+// and is revealed from dismissSplash(), so it appears the moment the
+// splash clears. It never takes taps (pointer-events: none).
+
+// The Slash mark, small — the splash's SVG verbatim except the def ids
+// are renamed (omniaChromeMark / omniaBladeMark / omniaGlowMark).
+const OMNIA_LOGO_MARK_SVG = '<svg viewBox="0 0 360 340" aria-label="Omnia logo">' +
+  '<defs>' +
+    '<linearGradient id="omniaChromeMark" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#f2f2f5"/><stop offset="0.35" stop-color="#b9b9c2"/>' +
+      '<stop offset="0.6" stop-color="#5a5a63"/><stop offset="0.85" stop-color="#2e2e35"/>' +
+      '<stop offset="1" stop-color="#232329"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="omniaBladeMark" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#ff7ab8"/><stop offset="0.5" stop-color="#FF2E88"/>' +
+      '<stop offset="1" stop-color="#d10f66"/>' +
+    '</linearGradient>' +
+    '<filter id="omniaGlowMark" x="-40%" y="-40%" width="180%" height="180%">' +
+      '<feGaussianBlur stdDeviation="6" result="b"/>' +
+      '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+    '</filter>' +
+  '</defs>' +
+  '<circle cx="180" cy="160" r="100" fill="none" stroke="url(#omniaChromeMark)" stroke-width="30"/>' +
+  '<path d="M 109 89 A 100 100 0 0 1 180 60" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="7" stroke-linecap="round"/>' +
+  '<g filter="url(#omniaGlowMark)">' +
+    '<polygon points="305.2,61.2 286.8,42.8 66,282" fill="url(#omniaBladeMark)"/>' +
+    '<line x1="296" y1="52" x2="66" y2="282" stroke="#ffd9ea" stroke-width="3" stroke-opacity="0.75"/>' +
+    '<circle cx="296" cy="52" r="15" fill="#17171f" stroke="#FF2E88" stroke-width="3"/>' +
+    '<line x1="306" y1="42" x2="334" y2="14" stroke="#14141a" stroke-width="17" stroke-linecap="round"/>' +
+    '<line x1="306.6" y1="28.6" x2="319.4" y2="41.4" stroke="#FF2E88" stroke-width="3"/>' +
+    '<line x1="317.6" y1="17.6" x2="330.4" y2="30.4" stroke="#FF2E88" stroke-width="3"/>' +
+    '<circle cx="334" cy="14" r="5" fill="#FF2E88"/>' +
+  '</g></svg>';
+
 const WIZARD_MODELS = {
   female: { anime: 'niecee', realistic: 'realistic', '2d': null },
   male: { anime: 'ren', realistic: null, '2d': null },
   nonbinary: { anime: null, realistic: null, '2d': null }
 };
-const WIZARD_MODEL_LABELS = { niecee: 'Niecee', ren: 'Ren', realistic: 'Realistic Girl' };
 const WIZARD_STYLES = [
   { key: 'anime', icon: '✨', name: 'Anime' },
   { key: 'realistic', icon: '📷', name: 'Realistic' },
@@ -799,6 +854,11 @@ function openWizard() {
   const w = document.getElementById('omnia-wizard');
   if (!w) return;
   wizardIsOpen = true;
+  // Full-screen wizard: hide the stage (visibility, not display — the
+  // renderer measures stageWrap.clientWidth/Height) so the avatar is not
+  // visible or painted anywhere while any create page is open. The opaque
+  // overlay covers the rest of the studio too.
+  document.body.classList.add('wizard-open');
   w.classList.remove('hidden');
   // Always restart the flow at step 1 — reopening mid-flow at step 3
   // was confusing. The picks themselves (gender/style/skin/height) are
@@ -811,6 +871,8 @@ function closeWizard() {
   const w = document.getElementById('omnia-wizard');
   if (!w) return;
   wizardIsOpen = false;
+  // The avatar pops up now — this is the first time she is seen.
+  document.body.classList.remove('wizard-open');
   w.classList.add('hidden');
 }
 function syncWizardPicks() {
@@ -868,10 +930,22 @@ function wizardDone() {
 
 // --- page 1: gender ---
 function wizardPickGender(g, btn) {
+  const note = document.getElementById('wiz-gender-note');
+  if (g === 'nonbinary') {
+    // Honest dead end, and it is NOT a subtitle on the card: tapping
+    // Non-binary explains, picks nothing, and the arrow stays disabled.
+    wizardGender = null;
+    wizardStyle = null;
+    document.querySelectorAll('#wiz-page-1 .wiz-card').forEach(c => c.classList.remove('picked'));
+    if (note) note.textContent = 'Non-binary isn\'t built yet — no model for this yet. Pick Male or Female for now.';
+    updateWizardNext();
+    return;
+  }
   if (wizardGender === g) return;
   wizardGender = g;
   // A style only means something for its gender — changing gender clears it.
   wizardStyle = null;
+  if (note) note.textContent = '';
   document.querySelectorAll('#wiz-page-1 .wiz-card').forEach(c => c.classList.toggle('picked', c === btn));
   updateWizardNext();
 }
@@ -882,20 +956,17 @@ function wizardRenderStyles() {
   if (!wrap) return;
   const sub = document.getElementById('wiz-style-sub');
   const note = document.getElementById('wiz-style-note');
-  if (sub) sub.textContent = wizardGender === 'nonbinary'
-    ? 'No model is built for Non-binary yet — the styles below are honest about it.'
-    : 'Pick how your avatar looks';
+  // Non-binary can never reach this page in v6.7 (its arrow stays
+  // disabled), so the subtitle is always the plain one.
+  if (sub) sub.textContent = 'Pick how your avatar looks';
   if (note) note.textContent = '';
   wrap.innerHTML = WIZARD_STYLES.map(s => {
     const modelKey = wizardGender ? WIZARD_MODELS[wizardGender][s.key] : null;
     const built = !!modelKey;
-    const status = built
-      ? WIZARD_MODEL_LABELS[modelKey] + ' — ready now'
-      : 'Not built yet — pick another for now';
+    // Plain labels only — no model names, no "ready now" subtitles.
     return '<button class="wiz-card' + (built ? '' : ' unbuilt') + (wizardStyle === s.key ? ' picked' : '') +
       '" data-style="' + s.key + '" onclick="wizardPickStyle(\'' + s.key + '\', this)">' +
-      '<span class="ico">' + s.icon + '</span><span class="nm">' + s.name + '</span>' +
-      '<span class="st">' + status + '</span></button>';
+      '<span class="ico">' + s.icon + '</span><span class="nm">' + s.name + '</span></button>';
   }).join('');
 }
 function wizardPickStyle(s, btn) {
@@ -913,7 +984,8 @@ function wizardPickStyle(s, btn) {
   wizardStyle = s;
   if (note) note.textContent = '';
   document.querySelectorAll('#wiz-style-cards .wiz-card').forEach(c => c.classList.toggle('picked', c === btn));
-  // Load the real model now, so it is standing on stage behind the panel.
+  // Load the real model now, behind the opaque wizard — it pops up when
+  // the wizard closes, never before.
   loadModel(modelKey);
   updateWizardNext();
 }
@@ -944,13 +1016,13 @@ function wizardSetHeight(val) {
     '<div class="wiz-panel">' +
     '<div class="wiz-steps" id="wiz-steps">Step 1 of 3</div>' +
     '<div class="wiz-page active" id="wiz-page-1">' +
-      '<div class="wiz-title">Create your avatar</div>' +
-      '<div class="wiz-sub">Choose who you\'re creating</div>' +
+      '<div class="wiz-title">Choose gender</div>' +
       '<div class="wiz-cards">' +
-        '<button class="wiz-card" data-gender="male" onclick="wizardPickGender(\'male\', this)"><span class="ico">♂️</span><span class="nm">Male</span><span class="st">Ren\'s style</span></button>' +
-        '<button class="wiz-card" data-gender="female" onclick="wizardPickGender(\'female\', this)"><span class="ico">♀️</span><span class="nm">Female</span><span class="st">Niecee\'s style</span></button>' +
-        '<button class="wiz-card" data-gender="nonbinary" onclick="wizardPickGender(\'nonbinary\', this)"><span class="ico">⚧️</span><span class="nm">Non-binary</span><span class="st">Not built yet — no model for this yet</span></button>' +
+        '<button class="wiz-card" data-gender="male" onclick="wizardPickGender(\'male\', this)"><span class="ico">♂️</span><span class="nm">Male</span></button>' +
+        '<button class="wiz-card" data-gender="female" onclick="wizardPickGender(\'female\', this)"><span class="ico">♀️</span><span class="nm">Female</span></button>' +
+        '<button class="wiz-card" data-gender="nonbinary" onclick="wizardPickGender(\'nonbinary\', this)"><span class="ico">⚧️</span><span class="nm">Non-binary</span></button>' +
       '</div>' +
+      '<div class="wiz-note" id="wiz-gender-note"></div>' +
       '<button class="wiz-skip" onclick="closeWizard()">Skip for now →</button>' +
     '</div>' +
     '<div class="wiz-page" id="wiz-page-2">' +
@@ -963,7 +1035,7 @@ function wizardSetHeight(val) {
     '<div class="wiz-page" id="wiz-page-3">' +
       '<button class="wiz-back" onclick="wizardGo(2)">← Back</button>' +
       '<div class="wiz-title">Style your character</div>' +
-      '<div class="wiz-sub">Skin tone — tap one, watch her change</div>' +
+      '<div class="wiz-sub">Skin tone — tap one to pick it</div>' +
       '<div class="wiz-swatches" id="wiz-skin-swatches">' + skinSwatches + '</div>' +
       '<div class="wiz-sub">Height</div>' +
       '<input type="range" id="wiz-height" min="0.9" max="1.1" step="0.05" value="1" oninput="wizardSetHeight(this.value)" aria-label="Height">' +
@@ -976,6 +1048,14 @@ function wizardSetHeight(val) {
     '<button class="wiz-done hidden" id="wiz-done" onclick="wizardDone()">Done ✓</button>' +
     '</div>';
   document.body.appendChild(el);
+  // Persistent logo mark, top-left, just the Slash — small. Hidden until
+  // the splash fades (dismissSplash reveals it); then it stays on every
+  // screen after that: all wizard pages and the studio.
+  const mark = document.createElement('div');
+  mark.id = 'omnia-logo-mark';
+  mark.className = 'hidden';
+  mark.innerHTML = OMNIA_LOGO_MARK_SVG;
+  document.body.appendChild(mark);
 })();
 
 window.openWizard = openWizard;
@@ -987,6 +1067,194 @@ window.wizardPickGender = wizardPickGender;
 window.wizardPickStyle = wizardPickStyle;
 window.wizardPickSkin = wizardPickSkin;
 window.wizardSetHeight = wizardSetHeight;
+
+// ===== BACKGROUND MUSIC — THE ICEBREAKER (v6.7) =====
+// Niecee calls the creator opening "the icebreaker" and wants background
+// music with it — a nostalgic feeling while you create your avatar, and
+// OMINOUS too: minor-key, slow, dramatic, a little haunting — still
+// quiet in volume so it sits under the experience. Nostalgic + ominous.
+// It is generated in code with the Web Audio API: a soft music-box
+// arpeggio over warm pad chords, slow tempo, quiet volume. NO audio file
+// — no mp3, nothing to upload, nothing external.
+//   - Starts on her FIRST TAP anywhere (the splash "Tap anywhere to
+//     enter" tap, or any later tap): browsers block audio before any
+//     interaction, so the music waits for that first tap. If the model
+//     loads on its own without a tap, the music simply waits.
+//   - Keeps playing through the wizard pages and into the studio; it
+//     only stops when muted (the speaker button, top-right).
+//   - Gentle and low by design: the music bus sits at 0.16, pads are
+//     quiet triangle waves through a lowpass, the music box is a soft
+//     sine pluck with a short echo. It sits under the experience.
+//   - The music code touches NOTHING else: no pose, finger, mocap,
+//     switcher, crown or katana code is called or changed here.
+// Chords: Am – F – Dm – E in A minor (i–VI–iv–V), one chord every 10
+// seconds (slow and dramatic). The E major chord carries G# — the
+// harmonic-minor raised 7th, the haunting note that makes the loop feel
+// ominous instead of just pretty. A low A drone hums underneath the
+// whole loop. The arpeggio cycles the chord tones up and back, one note
+// every 0.55s, with the octave on top for the music-box sparkle.
+const OMNIA_MUSIC_CHORDS = [
+  [220.00, 261.63, 329.63, 440.00], // Am
+  [174.61, 220.00, 261.63, 349.23], // F
+  [146.83, 174.61, 220.00, 293.66], // Dm
+  [164.81, 207.65, 246.94, 329.63]  // E (G# = the haunting note)
+];
+const OMNIA_MUSIC_ARP = [0, 1, 2, 3, 4, 3, 2, 1]; // chord-tone steps, 4 = octave up
+const OMNIA_MUSIC_CHORD_SECS = 10;
+const OMNIA_MUSIC_ARP_SECS = 0.55;
+
+let omniaAudioCtx = null, omniaMusicBus = null, omniaPadBus = null, omniaArpBus = null, omniaAnalyser = null;
+let omniaMusicStarted = false, omniaMusicMuted = false;
+let omniaMusicTimer = null, omniaNextNoteTime = 0, omniaArpStep = 0, omniaChordIdx = 0, omniaChordEndTime = 0;
+
+function omniaMusicPad(freqs, when, dur) {
+  // Warm pad: one quiet triangle wave per chord tone, slow attack and
+  // release, through a lowpass so nothing is harsh. Darker than v6.7's
+  // first pass: lower cutoff (700Hz) and a slower 3s swell.
+  const g = omniaAudioCtx.createGain();
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(0.04, when + 3);
+  g.gain.setValueAtTime(0.04, when + dur - 3);
+  g.gain.linearRampToValueAtTime(0, when + dur);
+  const lp = omniaAudioCtx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 700;
+  g.connect(lp); lp.connect(omniaPadBus);
+  for (const f of freqs) {
+    const o = omniaAudioCtx.createOscillator();
+    o.type = 'triangle'; o.frequency.value = f; o.detune.value = (Math.random() * 6 - 3);
+    o.connect(g); o.start(when); o.stop(when + dur + 0.1);
+  }
+}
+function omniaMusicPluck(freq, when) {
+  // Music box: a sine pluck (fast attack, long exponential decay) plus a
+  // faint second harmonic for the bell tint, through a short echo.
+  const g = omniaAudioCtx.createGain();
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(0.5, when + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 2.2);
+  const o = omniaAudioCtx.createOscillator();
+  o.type = 'sine'; o.frequency.value = freq;
+  const o2 = omniaAudioCtx.createOscillator();
+  o2.type = 'sine'; o2.frequency.value = freq * 2;
+  const g2 = omniaAudioCtx.createGain(); g2.gain.value = 0.12;
+  o.connect(g); o2.connect(g2); g2.connect(g);
+  g.connect(omniaArpBus);
+  o.start(when); o.stop(when + 2);
+  o2.start(when); o2.stop(when + 2);
+}
+function omniaMusicSchedule() {
+  if (!omniaAudioCtx || omniaAudioCtx.state !== 'running') return;
+  const ahead = omniaAudioCtx.currentTime + 0.6;
+  while (omniaNextNoteTime < ahead) {
+    const t = omniaNextNoteTime;
+    if (t >= omniaChordEndTime) {
+      omniaChordIdx = (omniaChordIdx + 1) % OMNIA_MUSIC_CHORDS.length;
+      omniaChordEndTime = t + OMNIA_MUSIC_CHORD_SECS;
+      omniaMusicPad(OMNIA_MUSIC_CHORDS[omniaChordIdx], t, OMNIA_MUSIC_CHORD_SECS + 2);
+      omniaArpStep = 0;
+    }
+    const chord = OMNIA_MUSIC_CHORDS[omniaChordIdx];
+    const step = OMNIA_MUSIC_ARP[omniaArpStep % OMNIA_MUSIC_ARP.length];
+    const f = step === 4 ? chord[3] * 2 : chord[step];
+    omniaMusicPluck(f, t);
+    omniaArpStep++;
+    omniaNextNoteTime += OMNIA_MUSIC_ARP_SECS;
+  }
+}
+function startOmniaMusic() {
+  if (omniaMusicStarted) return;
+  try {
+    omniaAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  } catch (e) { return; } // no WebAudio here — the studio still works, just silent
+  // Buses: pad + arpeggio into one quiet music bus (0.16), then out.
+  omniaMusicBus = omniaAudioCtx.createGain();
+  omniaMusicBus.gain.value = 0;
+  omniaMusicBus.connect(omniaAudioCtx.destination);
+  omniaPadBus = omniaAudioCtx.createGain(); omniaPadBus.gain.value = 0.5;
+  omniaPadBus.connect(omniaMusicBus);
+  omniaArpBus = omniaAudioCtx.createGain(); omniaArpBus.gain.value = 0.5;
+  omniaArpBus.connect(omniaMusicBus);
+  // A little echo on the music box so it feels like a room, not a phone.
+  const delay = omniaAudioCtx.createDelay(1);
+  delay.delayTime.value = OMNIA_MUSIC_ARP_SECS;
+  const fb = omniaAudioCtx.createGain(); fb.gain.value = 0.35;
+  const wet = omniaAudioCtx.createGain(); wet.gain.value = 0.3;
+  omniaArpBus.connect(delay); delay.connect(fb); fb.connect(delay);
+  delay.connect(wet); wet.connect(omniaMusicBus);
+  omniaMusicStarted = true;
+  omniaNextNoteTime = omniaAudioCtx.currentTime + 0.1;
+  omniaChordEndTime = omniaNextNoteTime;
+  omniaChordIdx = OMNIA_MUSIC_CHORDS.length - 1; // schedule() advances to chord 0
+  // A low A drone hums underneath the whole loop — the ominous bed.
+  const drone = omniaAudioCtx.createOscillator();
+  drone.type = 'sine'; drone.frequency.value = 110;
+  const droneGain = omniaAudioCtx.createGain(); droneGain.gain.value = 0.03;
+  drone.connect(droneGain); droneGain.connect(omniaPadBus);
+  drone.start();
+  // Analyser tap on the music bus (pass-through, changes nothing
+  // audible) so the lab can prove the loop is actually sounding.
+  omniaAnalyser = omniaAudioCtx.createAnalyser();
+  omniaAnalyser.fftSize = 512;
+  omniaMusicBus.connect(omniaAnalyser);
+  omniaMusicTimer = setInterval(omniaMusicSchedule, 200);
+  omniaMusicSchedule();
+  // Fade the music in gently over 3 seconds — never a sudden start.
+  omniaAudioCtx.resume();
+  omniaMusicBus.gain.linearRampToValueAtTime(omniaMusicMuted ? 0 : 0.16, omniaAudioCtx.currentTime + 3);
+}
+function omniaMusicToggle() {
+  const btn = document.getElementById('omnia-music-btn');
+  omniaMusicMuted = !omniaMusicMuted;
+  if (btn) {
+    btn.textContent = omniaMusicMuted ? '🔇' : '🔊';
+    btn.classList.toggle('muted', omniaMusicMuted);
+    btn.setAttribute('aria-label', omniaMusicMuted ? 'Unmute music' : 'Mute music');
+  }
+  if (omniaAudioCtx && omniaMusicBus) {
+    omniaMusicBus.gain.cancelScheduledValues(omniaAudioCtx.currentTime);
+    omniaMusicBus.gain.setTargetAtTime(omniaMusicMuted ? 0 : 0.16, omniaAudioCtx.currentTime, 0.3);
+  }
+  return omniaMusicMuted;
+}
+// The first tap anywhere starts the music (browsers need a gesture).
+// pointerdown fires before click, so even the splash tap counts.
+document.addEventListener('pointerdown', function _omniaMusicFirstTap() {
+  startOmniaMusic();
+  document.removeEventListener('pointerdown', _omniaMusicFirstTap);
+});
+
+// --- the mute button (injected at module load, revealed with the logo) ---
+(function injectMusicButton() {
+  const btn = document.createElement('button');
+  btn.id = 'omnia-music-btn';
+  btn.className = 'hidden';
+  btn.textContent = '🔊';
+  btn.setAttribute('aria-label', 'Mute music');
+  btn.onclick = omniaMusicToggle;
+  document.body.appendChild(btn);
+})();
+
+window.omniaMusicToggle = omniaMusicToggle;
+window.__omniaMusicState = function () {
+  let level = null;
+  if (omniaAnalyser) {
+    const d = new Uint8Array(omniaAnalyser.fftSize);
+    omniaAnalyser.getByteTimeDomainData(d);
+    level = 0;
+    for (const v of d) level = Math.max(level, Math.abs(v - 128));
+  }
+  return {
+    started: omniaMusicStarted,
+    muted: omniaMusicMuted,
+    ctxState: omniaAudioCtx ? omniaAudioCtx.state : 'none',
+    busGain: omniaMusicBus ? omniaMusicBus.gain.value : null,
+    // Exposed so the lab can check the loop's character: minor-key
+    // chords (Am–F–Dm–E, with the G# in the E chord) and slow tempo.
+    chords: OMNIA_MUSIC_CHORDS,
+    tempo: { chordSecs: OMNIA_MUSIC_CHORD_SECS, arpSecs: OMNIA_MUSIC_ARP_SECS },
+    level: level
+  };
+};
 
 // Automatically load your model file on startup (Niecee first, as always)
 const loader = new GLTFLoader();
