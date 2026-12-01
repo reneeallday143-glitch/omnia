@@ -1,4 +1,4 @@
-<!-- Omnia VRM Studio — index v6.7.3 'wardrobe + your signature': v6.7.1's 7 dropdown accordion rows, reopen button and phone layout are UNCHANGED. New: the wizard is 4 steps — page 3 adds the wardrobe styles (katana toggle, coming-next chips) and page 4 adds the compact 2-column signature pick grids. No button, handler or model code changed — only the wizard styles. Pairs with script v6.7.3. -->
+<!-- Omnia VRM Studio — index v6.7.5 'logo-only opening, 3-step wizard, clean studio': v6.7.4's 7 dropdown accordion rows and phone layout are UNCHANGED — but the sidebar is CLEAN now: the "Create your avatar" reopen button is GONE (the wizard opens at startup only) and the "Hands" row is renamed "Hand Gestures". New: the STATIC logo cover (first child of body — logo + OMNIA + dot ring from the very first paint, with a 120s failsafe fade) and its head CSS. The intro-showcase CSS is GONE (logo-only opening). The Dark skin tone needs no new rules (swatches render from the list). No button, handler or model code changed — only the wizard styles + the static cover. Pairs with script v6.7.5. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,12 +30,27 @@
     .acc-row.active .chev { color: #fff; transform: rotate(180deg); }
     .acc-panel { display: none; }
     .acc-panel.active { display: block; }
-    /* ---------- CREATE YOUR AVATAR WIZARD (v6.7.3) ---------- */
-    /* v6.7.3: FOUR steps now — page 3 "Style your character" adds the
-       WARDROBE below skin tone + height (the katana is a real On/Off
-       toggle; tops / bottoms / shoes are honest "coming next" lines),
-       and page 4 "Your signature" picks a hand gesture + a facial
-       expression in compact 2-column .wiz-pick grids. The rest is
+    /* ---------- CREATE YOUR AVATAR WIZARD (v6.7.4) ---------- */
+    /* ---------- CREATE YOUR AVATAR WIZARD (v6.7.5) ---------- */
+    /* v6.7.5 (Niecee's correction from her live video, Nov 30): the
+       wizard is back to THREE steps — step 4 ("Your signature") is
+       gone. Gesture + expression picks live in the studio's Hand
+       Gestures / Face tabs now, not in the wizard; Done is on page 3.
+       The studio sidebar also loses the model switcher, the katana
+       toggle and the "Create your avatar" button — it shows ONLY the
+       7 dropdown rows — so there is no way back to the creator from
+       the studio; the wizard opens at startup only. */
+    /* v6.7.5: the 40-second opening is LOGO-ONLY (Niecee's correction,
+       Nov 30, 22:06 ET) — the avatar showcase is REMOVED, so there is
+       no intro CSS at all: no full-screen stage rules, no "Tap to
+       continue" hint. The logo splash covers the whole screen until
+       40s / a tap, then Choose Gender opens. v6.7.4's 6th skin tone,
+       "Dark", darker than Rich — the swatches render from the same
+       list, so it needs no new rules. The rest is v6.7.3: THREE steps,
+       wardrobe with the real katana toggle, split layout from page 2 on. */
+    /* v6.7.3: page 3 "Style your character" adds the WARDROBE below
+       skin tone + height (the katana is a real On/Off toggle; tops /
+       bottoms / shoes are honest "coming next" lines). The rest is
        v6.7.1: page 1 stays ONE BIG FULL-SCREEN page (no avatar), from
        page 2 on the wizard is a right-hand panel and the avatar shows
        on the stage beside it (body.wizard-split), and Non-binary has
@@ -79,7 +94,6 @@
     @media (hover: hover) {
       .wiz-card:hover { filter: drop-shadow(0 0 6px rgba(255,46,136,.4)) drop-shadow(0 0 16px rgba(255,46,136,.2)); }
       .wiz-swatch:hover { filter: drop-shadow(0 0 6px rgba(255,46,136,.45)); }
-      .wiz-pick:hover { filter: drop-shadow(0 0 6px rgba(255,46,136,.4)) drop-shadow(0 0 16px rgba(255,46,136,.2)); }
       .wiz-katana-toggle:hover { filter: drop-shadow(0 0 6px rgba(255,46,136,.4)); }
     }
     .wiz-back { background: none; border: none; color: #8b93b0; font-size: 14px; cursor: pointer; text-align: left; padding: 0; }
@@ -89,12 +103,6 @@
     .wiz-swatch.picked { border-color: #FF2E88; box-shadow: 0 0 0 2px #FF2E88; animation: wizPickGlow 1.6s ease-in-out infinite; }
     .wiz-next-chip { display: inline-block; background: #1a1f2e; border: 1px dashed rgba(255,255,255,0.18); color: #8b93b0; border-radius: 16px; padding: 6px 11px; font-size: 12px; margin: 0 6px 6px 0; }
     .wiz-mini { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #d8deef; text-transform: uppercase; }
-    /* The signature picks (v6.7.3, page 4): compact 2-column grids of
-       small buttons — same pink-glow picked state as the big cards. */
-    .wiz-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .wiz-pick { background: #1a1f2e; color: #d8deef; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 12px 10px; font-size: 14px; cursor: pointer; text-align: left; }
-    .wiz-pick .ico { margin-right: 6px; }
-    .wiz-pick.picked { border-color: #FF2E88; background: #2b1530; box-shadow: 0 0 0 1px #FF2E88 inset; animation: wizPickGlow 1.6s ease-in-out infinite; }
     /* The katana toggle (v6.7.3, page 3 wardrobe): the ONE wardrobe
        piece that really exists. Full-width, with a live On/Off state —
        the pink glow when it is on, calm when it is off. */
@@ -112,14 +120,11 @@
     #omnia-logo-mark svg { width: 100%; height: 100%; display: block; }
     /* Mute button (v6.7, the icebreaker music): fixed top-right, clear of
        the top-left logo. On desktop it sits at the stage's top-right
-       corner — right:494px is the 480px sidebar + 14px, so it never
-       covers the sidebar's "Create your avatar" button. On phone the
+       corner — right:494px is the 480px sidebar + 14px. On phone the
        layout stacks, so plain right:14px is the screen's top-right. */
     #omnia-music-btn { position: fixed; top: 14px; right: 494px; z-index: 9999; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18); background: rgba(17,20,29,0.85); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
     #omnia-music-btn.hidden { display: none; }
     #omnia-music-btn.muted { opacity: 0.55; }
-    #wizard-open-btn { width: 100%; background: #FF2E88; color: #fff; border: none; border-radius: 6px; padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    #wizard-open-btn:hover { background: #e0267a; }
     @media (max-width: 640px) {
       #omnia-music-btn { right: 14px; top: 10px; }
       #omnia-logo-mark { width: 36px; height: 34px; top: 10px; left: 10px; }
@@ -150,7 +155,6 @@
     #omnia-wizard.split .wiz-card { padding: 16px 8px; font-size: 13px; border-radius: 10px; }
     #omnia-wizard.split .wiz-card .ico { font-size: 30px; margin-bottom: 6px; }
     #omnia-wizard.split .wiz-card .nm { font-size: 14px; font-weight: 600; }
-    #omnia-wizard.split .wiz-pick { padding: 10px 8px; font-size: 13px; }
     #omnia-wizard.split .wiz-katana-toggle { padding: 11px 10px; font-size: 14px; }
     #omnia-wizard.split .wiz-mini { font-size: 11px; }
     /* The honest "no model" note (v6.7.1): Non-binary has no model, so
@@ -174,6 +178,13 @@
       .wiz-nomodel-title { font-size: 18px; }
       .wiz-nomodel-text { font-size: 13px; }
     }
+
+    /* ---------- THE 40-SECOND LOGO-ONLY OPENING (v6.7.5) ---------- */
+    /* Niecee's correction (Nov 30, 22:06 ET): the opening shows ONLY
+       the logo, then Choose Gender — the avatar showcase is REMOVED,
+       so there is no intro CSS here at all. The logo splash (opaque,
+       full-screen) covers the studio until 40s from page open or a
+       tap; no full-screen stage rules, no hint, nothing to style. */
     /* ---------- PHONE LAYOUT (v6.6) ---------- */
     /* The studio was desktop-only: on a phone the 480px sidebar overflowed
        off-screen and the stage was squeezed away, so the wizard's bottom
@@ -186,9 +197,58 @@
       #stage-wrap { flex: none; width: 100%; height: 42vh; }
       #sidebar { width: 100%; height: auto; min-height: 58vh; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); overflow-y: visible; }
     }
+    /* ---------- STATIC LOGO COVER (v6.7.5) ---------- */
+    /* The opening used to flash the raw studio for a second or two
+       before the JS splash appeared (the splash is injected by the
+       module, after the static page paints). This cover is in the HTML
+       from the very first paint, so the first thing she ever sees is
+       the logo. script.js ADOPTS it on load (same id, same art) instead
+       of building a second splash. Failsafe: if the module never runs,
+       the cover fades itself away after 120s so it can never trap her
+       on black. */
+    #omnia-splash.omnia-static { animation: omniaStaticFailsafe 1s ease 120s forwards; }
+    @keyframes omniaStaticFailsafe { to { opacity: 0; visibility: hidden; } }
+    /* The dot-ring spinner (same rules the JS splash injects — the
+       static cover needs them before any JS runs). */
+    @keyframes omniaDotPulse{0%,100%{opacity:.15}50%{opacity:1}}
+    .omnia-spinner{position:relative;display:block;width:46px;height:46px}
+    .omnia-spinner i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#FF2E88;box-shadow:0 0 8px rgba(255,46,136,.8);animation:omniaDotPulse 1.2s ease-in-out infinite}
   </style>
 </head>
 <body>
+<div id="omnia-splash" class="omnia-static" style="position:fixed;inset:0;z-index:10000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;transition:opacity .6s ease;font-family:'Segoe UI',system-ui,sans-serif;">
+<svg width="300" height="283" viewBox="0 0 360 340" style="width:min(68vw,300px);height:auto;display:block" aria-label="Omnia logo">
+  <defs>
+    <linearGradient id="omniaChrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f2f5"/><stop offset="0.35" stop-color="#b9b9c2"/>
+      <stop offset="0.6" stop-color="#5a5a63"/><stop offset="0.85" stop-color="#2e2e35"/>
+      <stop offset="1" stop-color="#232329"/>
+    </linearGradient>
+    <linearGradient id="omniaBlade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7ab8"/><stop offset="0.5" stop-color="#FF2E88"/>
+      <stop offset="1" stop-color="#d10f66"/>
+    </linearGradient>
+    <filter id="omniaGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <circle cx="180" cy="160" r="100" fill="none" stroke="url(#omniaChrome)" stroke-width="30"/>
+  <path d="M 109 89 A 100 100 0 0 1 180 60" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="7" stroke-linecap="round"/>
+  <g filter="url(#omniaGlow)">
+    <polygon points="305.2,61.2 286.8,42.8 66,282" fill="url(#omniaBlade)"/>
+    <line x1="296" y1="52" x2="66" y2="282" stroke="#ffd9ea" stroke-width="3" stroke-opacity="0.75"/>
+    <circle cx="296" cy="52" r="15" fill="#17171f" stroke="#FF2E88" stroke-width="3"/>
+    <line x1="306" y1="42" x2="334" y2="14" stroke="#14141a" stroke-width="17" stroke-linecap="round"/>
+    <line x1="306.6" y1="28.6" x2="319.4" y2="41.4" stroke="#FF2E88" stroke-width="3"/>
+    <line x1="317.6" y1="17.6" x2="330.4" y2="30.4" stroke="#FF2E88" stroke-width="3"/>
+    <circle cx="334" cy="14" r="5" fill="#FF2E88"/>
+  </g>
+</svg>
+<div style="font-size:34px;font-weight:800;letter-spacing:.5em;margin-left:.5em;color:#fff;text-shadow:0 0 18px rgba(255,46,136,.65)">OMNIA</div>
+<div id="omnia-splash-status" style="font-size:13px;color:#f0abfc;min-height:48px;max-width:80vw;text-align:center;padding:0 20px;display:flex;align-items:center;justify-content:center"><span class="omnia-spinner" role="status" aria-label="Loading"><i style="transform:rotate(0deg) translateY(-19px);animation-delay:0.0s"></i><i style="transform:rotate(30deg) translateY(-19px);animation-delay:0.1s"></i><i style="transform:rotate(60deg) translateY(-19px);animation-delay:0.2s"></i><i style="transform:rotate(90deg) translateY(-19px);animation-delay:0.3s"></i><i style="transform:rotate(120deg) translateY(-19px);animation-delay:0.4s"></i><i style="transform:rotate(150deg) translateY(-19px);animation-delay:0.5s"></i><i style="transform:rotate(180deg) translateY(-19px);animation-delay:0.6s"></i><i style="transform:rotate(210deg) translateY(-19px);animation-delay:0.7s"></i><i style="transform:rotate(240deg) translateY(-19px);animation-delay:0.8s"></i><i style="transform:rotate(270deg) translateY(-19px);animation-delay:0.9s"></i><i style="transform:rotate(300deg) translateY(-19px);animation-delay:1.0s"></i><i style="transform:rotate(330deg) translateY(-19px);animation-delay:1.1s"></i></span></div>
+<div style="font-size:11px;color:#8b93b0">Tap anywhere to enter</div>
+</div>
   <div id="stage-wrap">
     <div id="bottom-controls">
       <button class="ctrl-btn" id="pause-btn" onclick="togglePause()">⏸ Stand Still (Playing)</button>
@@ -200,7 +260,7 @@
   </div>
 
   <div id="sidebar">
-    <button id="wizard-open-btn" onclick="openWizard()">🎨 Create your avatar</button>
+    <!-- v6.7.5: the "Create your avatar" button is GONE — the wizard opens at startup only; there is no way back to the creator from the studio. -->
     <button class="acc-row active" onclick="toggleRow('face', this)"><span>😊 Face</span><span class="chev">⌄</span></button>
     <div class="acc-panel active" id="row-face">
       <div class="section-title">ALL FACIAL EXPRESSIONS (12)</div>
@@ -220,7 +280,7 @@
       </div>
     </div>
 
-    <button class="acc-row" onclick="toggleRow('hands', this)"><span>✌️ Hands</span><span class="chev">⌄</span></button>
+    <button class="acc-row" onclick="toggleRow('hands', this)"><span>✌️ Hand Gestures</span><span class="chev">⌄</span></button>
     <div class="acc-panel" id="row-hands">
       <div class="section-title">SIGNATURE HAND GESTURES</div>
       <div class="grid-2" id="hand-grid">
