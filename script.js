@@ -1,19 +1,23 @@
-// Omnia VRM Studio — script v6.7.3 'wardrobe + your signature':
-// Niecee's step redesign (Nov 30): the wizard is now FOUR steps.
-// Page 1 "Choose gender" stays ONE BIG FULL-SCREEN page with NO avatar;
-// page 2 "Choose a style" stays split (avatar on the side). Page 3
-// "Style your character" adds the WARDROBE below skin tone + height —
-// Accessories (the katana is a REAL On/Off toggle, live on the model;
-// Headphones / Sunglasses / Chain are "coming next"), Tops / Bottoms /
-// Shoes ("coming next" — no swappable pieces exist yet). Page 4 "Your
-// signature" picks a hand gesture + a facial expression, both live on
-// the avatar, calling the studio's OWN setHand / setExpr AS-IS — no
-// finger tuning (the gestures were shelved Nov 27; this page reuses
-// them exactly as the Hands / Face tabs do). The legendary music swell
+// Omnia VRM Studio — script v6.7.5 'logo-only opening, 3-step wizard, clean studio':
+// Niecee's corrections from her live video (Nov 30, 22:01 ET) + the
+// opening correction (22:06 ET). (1) The wizard is back to THREE steps
+// — step 4 ("Your signature") is GONE; gesture + expression picks live
+// in the studio's Hand Gestures / Face tabs, like Poses, Stances,
+// Moves, Stage and FX. (2) The final studio page shows ONLY the 7
+// dropdown rows — the model switcher, the katana toggle and the
+// "Create your avatar" button are GONE from the sidebar (model is
+// picked in step 2, katana in step 3's wardrobe; there is now NO way
+// back to the creator from the studio — the wizard opens at startup
+// only). The "Hands" row is renamed "Hand Gestures". (3) The opening
+// flash is fixed: a STATIC logo cover lives in index.html from the
+// very first paint, and script.js adopts it instead of building a
+// second splash. (4) The opening is LOGO-ONLY: the 40-second avatar
+// showcase is REMOVED — the logo stays up until 40s from page open or
+// a tap (it does NOT fade early when the model loads), then Choose
+// Gender opens; the avatar first shows on the style page, after a
+// gender pick. The 6 skin tones incl. Dark, the legendary music swell
 // (v6.7.2), the persistent logo mark, the picked-card glow and
-// everything else in v6.7.2 (logo-only splash, three models, katana,
-// poses, fingers, dances, mocap, skin tone + height) is UNCHANGED.
-// Pairs with index v6.7.3.
+// everything else in v6.7.4 is UNCHANGED. Pairs with index v6.7.5.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -69,6 +73,20 @@ const OMNIA_SPLASH_SPINNER = (() => {
   return `<span class="omnia-spinner" role="status" aria-label="Loading">${dots}</span>`;
 })();
 (function injectLogoSplash() {
+  // v6.7.5: the STATIC cover — index.html already has a full-screen
+  // opaque #omnia-splash (logo + OMNIA + dots + tap hint) from the very
+  // first paint, so the raw studio can never flash before the logo.
+  // Adopt it instead of building a second splash: clear the 120s
+  // failsafe, wire the tap (it opens Choose Gender, not just dismiss),
+  // and return. If the static cover is absent (an old cached index),
+  // fall through and build the splash exactly as before.
+  const _staticSplash = document.getElementById('omnia-splash');
+  if (_staticSplash) {
+    _staticSplash.classList.remove('omnia-static');
+    _staticSplash.style.animation = 'none';
+    _staticSplash.addEventListener('click', openCreator);
+    return;
+  }
   // v6.3.1: the dot-ring keyframes live in the document head (not inside the
   // splash), so replacing the spinner with an error message can never wipe
   // the animation CSS — a later load can bring the dots back.
@@ -112,7 +130,7 @@ const OMNIA_SPLASH_SPINNER = (() => {
 <div style="font-size:34px;font-weight:800;letter-spacing:.5em;margin-left:.5em;color:#fff;text-shadow:0 0 18px rgba(255,46,136,.65)">OMNIA</div>
 <div id="omnia-splash-status" style="font-size:13px;color:#f0abfc;min-height:48px;max-width:80vw;text-align:center;padding:0 20px;display:flex;align-items:center;justify-content:center">${OMNIA_SPLASH_SPINNER}</div>
 <div style="font-size:11px;color:#8b93b0">Tap anywhere to enter</div>`;
-  el.addEventListener('click', dismissSplash);
+  el.addEventListener('click', openCreator);
   document.body.appendChild(el);
 })();
 
@@ -657,12 +675,12 @@ function activateModel(key, vrm) {
     ct.style.opacity = key === 'niecee' ? '' : '0.35';
     ct.style.pointerEvents = key === 'niecee' ? '' : 'none';
   }
-  // v6.3: the model is on stage — fade the logo splash out. First activation
-  // only; dismissSplash() is a no-op once it has run.
-  if (!splashDismissed) dismissSplash();
-  // v6.6: the wizard opens once, right after the splash fades, and the
-  // chosen skin tone + height ride along to every model that lands here.
-  maybeOpenWizard();
+  // v6.7.5: the model landing on stage does NOTHING to the opening —
+  // the logo splash stays up until the 40s deadline or a tap on it
+  // (openCreator), and the wizard never opens from here. The model
+  // loads silently behind the splash and is first seen on the style
+  // page, after a gender pick.
+  // The chosen skin tone + height ride along to every model that lands here.
   applyWizardLook(vrm);
   updateModelButtons();
 }
@@ -700,48 +718,42 @@ function loadModel(key) {
 
 window.switchModel = (key) => { loadModel(key); };
 
-// Inject the model switcher into the sidebar (no index.html change needed).
-// Runs at module load, after the sidebar exists in the DOM.
-(function injectModelSwitcher() {
-  const sidebar = document.getElementById('sidebar');
-  if (!sidebar) return;
-  const wrap = document.createElement('div');
-  wrap.innerHTML = '<div class="section-title">MODEL — WHO IS ON STAGE</div>' +
-    '<div class="grid-2">' +
-    '<button class="pose-btn model-btn active" data-model="niecee" onclick="switchModel(\'niecee\')">💗 Niecee</button>' +
-    '<button class="pose-btn model-btn" data-model="ren" onclick="switchModel(\'ren\')">🖤 Ren</button>' +
-    '<button class="pose-btn model-btn" data-model="realistic" onclick="switchModel(\'realistic\')">💜 Realistic</button>' +
-    '</div>' +
-    '<div id="model-status" style="font-size:11px;color:#f0abfc;margin-top:6px;min-height:14px;"></div>';
-  sidebar.insertBefore(wrap, sidebar.firstChild);
-  modelStatusEl = document.getElementById('model-status');
-})();
+// v6.7.5: the model switcher is GONE from the sidebar — Niecee's
+// correction (Nov 30): the final studio page shows ONLY the 7 dropdown
+// rows. The model is picked in wizard step 2, so the studio does not
+// need a switcher. window.switchModel / updateModelButtons stay
+// (harmless no-ops with no buttons), and modelStatusEl stays null —
+// setModelStatus guards it, and the load status still shows in the
+// splash while it is up.
 
-// ===== CREATE YOUR AVATAR WIZARD (v6.7.3) =====
-// Niecee's step redesign (Nov 30): the wizard is now FOUR steps.
-//   - Page 1 "Choose gender": ONE BIG FULL-SCREEN page, NO avatar
-//     (body.wizard-open hides #stage-wrap — visibility:hidden, NOT
-//     display:none: the renderer sizes itself from
-//     stageWrap.clientWidth/Height, and display:none would zero those
-//     and break the camera on the next resize).
-//   - Page 2 "Choose a style": split layout — avatar on the stage
-//     left, wizard panel on the right. Arriving loads the picked
-//     gender's default (Female -> Niecee, Male -> Ren) — or the style
-//     already picked. Non-binary has no model: the stage area shows an
-//     honest note ("No model for this yet") instead of a wrong model.
-//   - Page 3 "Style your character": skin tone + height (real, live
-//     on the model) at the top, then the WARDROBE — Accessories (the
-//     katana is a REAL toggle, live on the model; Headphones /
-//     Sunglasses / Chain are "coming next"), Tops / Bottoms / Shoes
-//     ("coming next" — no swappable pieces exist yet). Only the
-//     katana actually changes the model.
-//   - Page 4 "Your signature": pick a hand gesture + a facial
-//     expression, both live on the avatar beside you. Both call the
-//     studio's OWN setHand / setExpr AS-IS — no finger tuning here:
-//     the gestures were shelved Nov 27 (they never read clean live;
-//     see review-v59/FINDINGS.md), so this page reuses them exactly
-//     as the Hands / Face tabs do. Done hands the studio back with
-//     the picks applied.
+// ===== CREATE YOUR AVATAR WIZARD (v6.7.5) =====
+// Niecee's 40-second opening (Nov 30, corrected 22:06 ET): the opening
+// shows ONLY THE LOGO, then Choose Gender, then the avatar shows after
+// picking the gender. The 40-second AVATAR SHOWCASE is REMOVED — no
+// avatar on stage before Choose Gender, no "Tap to continue" hint, no
+// full-screen stage. The logo (the static cover in index.html, then the
+// JS splash) stays up until 40 seconds from page open, OR the user
+// taps — it does NOT fade early when the model loads. Tap anywhere
+// skips straight to Choose Gender. If the model has NOT loaded by 40s,
+// Choose Gender opens anyway (page 1 is full-screen and needs no
+// avatar); the model keeps loading behind it and shows on page 2 as
+// usual. Once the creator (or the studio) is open, the opening never
+// comes back — reopening the wizard does NOT re-trigger it. The 40s
+// clock starts at page open (module load — the earliest the code can
+// run; the splash appears at the same moment), NOT at model load.
+// v6.7.4 added a 6th skin tone, "Dark", darker than Rich, for
+// dark-skinned users — same live behaviour as the other five tones.
+// v6.7.5 (Niecee's correction from her live video, Nov 30): the wizard
+// is back to THREE steps — step 4 ("Your signature") is GONE. Hand
+// gesture + facial expression picks do NOT belong in the wizard; they
+// live in the studio's Hand Gestures / Face tabs, like Poses, Stances,
+// Moves, Stage and FX. So: page 1 "Choose gender" ONE BIG FULL-SCREEN
+// page with NO avatar; page 2 "Choose a style" split (avatar on the
+// side); page 3 "Style your character" — skin tone + height (real,
+// live) at the top, then the WARDROBE (katana = REAL On/Off toggle;
+// Headphones / Sunglasses / Chain, Tops / Bottoms / Shoes are
+// "coming next"); Done is on page 3 now. The studio's OWN setHand /
+// setExpr are untouched — they belong to the tabs.
 // Cards say PLAIN "Male" / "Female" / "Non-binary" and "Anime" /
 // "Realistic" / "2D" — no model names, no "ready now" subtitles. A
 // combo with no model still says so honestly, but only as an explanation
@@ -803,12 +815,14 @@ const WIZARD_STYLES = [
 const WIZARD_GENDER_DEFAULTS = { female: 'niecee', male: 'ren', nonbinary: null };
 // Skin tones are multipliers on the model's own skin texture (its real
 // colour is kept, the tone just deepens it). "Her skin" is 1.0 = untouched.
+// v6.7.4: a 6th tone, "Dark", darker than Rich, for dark-skinned users.
 const WIZARD_SKINS = [
   { key: 'original', name: 'Her skin', swatch: '#f2c9a8', mult: [1.00, 1.00, 1.00] },
   { key: 'lighttan', name: 'Light tan', swatch: '#d9a986', mult: [0.92, 0.84, 0.76] },
   { key: 'warmtan', name: 'Warm tan', swatch: '#b57e56', mult: [0.82, 0.68, 0.55] },
   { key: 'deep', name: 'Deep', swatch: '#8a5a3b', mult: [0.68, 0.52, 0.40] },
-  { key: 'rich', name: 'Rich', swatch: '#6b4226', mult: [0.55, 0.40, 0.30] }
+  { key: 'rich', name: 'Rich', swatch: '#6b4226', mult: [0.55, 0.40, 0.30] },
+  { key: 'dark', name: 'Dark', swatch: '#3a2210', mult: [0.36, 0.25, 0.18] }
 ];
 // Features that need new assets (no hairstyle/eye/lip/brow/ear/nose meshes
 // exist for any model) — shown as "coming next", never as fake controls.
@@ -818,48 +832,60 @@ const WIZARD_COMING_NEXT = ['Hairstyle', 'Eyes', 'Lips', 'Eyebrows', 'Ears', 'No
 // "coming next", never as fake controls. The katana is the one accessory
 // that really exists (built v6.2) and gets a real toggle, not a chip.
 const WIZARD_ACCESSORY_NEXT = ['Headphones', 'Sunglasses', 'Chain'];
-// v6.7.3, step 4 "Your signature": the studio's OWN hand gestures and
-// facial expressions, same keys / icons / names as the sidebar Hands /
-// Face tabs — picked here they call setHand / setExpr as-is.
-const WIZARD_GESTURES = [
-  { key: 'relaxed', icon: '🫳', name: 'Relaxed Hands' },
-  { key: 'peace', icon: '✌️', name: 'Peace Sign' },
-  { key: 'kheart', icon: '🫰', name: 'Korean Heart' },
-  { key: 'rock', icon: '🤘', name: 'Rock On' },
-  { key: 'omniaSign', icon: '🔺', name: 'Omnia Prism Sign' },
-  { key: 'bird', icon: '🖕', name: 'Middle Finger' },
-  { key: 'rebel2', icon: '🖕🖕', name: 'Double Middle Finger' },
-  { key: 'westside', icon: '🇼', name: 'West Coast W' },
-  { key: 'vulcan', icon: '🖖', name: 'Vulcan Salute' },
-  { key: 'shaka', icon: '🤙', name: 'Shaka / Hang Loose' }
-];
-const WIZARD_EXPRESSIONS = [
-  { key: 'neutral', icon: '😐', name: 'Neutral' },
-  { key: 'happy', icon: '😄', name: 'Happy' },
-  { key: 'oh', icon: '😮', name: 'Big Grin' },
-  { key: 'sad', icon: '😢', name: 'Sad' },
-  { key: 'sorrow', icon: '😭', name: 'Crying' },
-  { key: 'angry', icon: '😠', name: 'Angry' },
-  { key: 'furious', icon: '😡', name: 'Furious' },
-  { key: 'surprised', icon: '😲', name: 'Surprised' },
-  { key: 'shocked', icon: '😱', name: 'Shocked' },
-  { key: 'wink', icon: '😉', name: 'Wink' },
-  { key: 'smug', icon: '😏', name: 'Smug' },
-  { key: 'relaxed', icon: '😴', name: 'Sleepy' }
-];
-// v6.7.3: studio expression key -> the VRM expression name the pose
-// engine actually drives (applyPoseAndExpressions), for the probe's live
-// value. Neutral drives nothing — every value sits at 0.
-const WIZARD_EXPR_VRM = {
-  happy: 'happy', smug: 'happy', oh: 'oh', sad: 'sad', sorrow: 'sad',
-  angry: 'angry', furious: 'angry', surprised: 'surprised', shocked: 'surprised',
-  relaxed: 'relaxed', wink: 'blinkLeft', neutral: null
-};
 
 let wizardGender = null, wizardStyle = null;
 let wizardSkin = 'original', wizardHeight = 1.0;
-let wizardGesture = 'relaxed', wizardExpr = 'neutral';
 let wizardPage = 1, wizardAutoOpened = false, wizardIsOpen = false;
+
+// --- the 40-second logo-only opening (v6.7.5) ---
+// The clock starts at PAGE OPEN — this block evaluates at module load,
+// the earliest the code can run (the logo splash appears at the same
+// moment), NOT at model load. The whole opening is capped at 40s from
+// page open, and it shows ONLY THE LOGO: the static cover (index.html,
+// from the very first paint) hands off to the JS splash (logo + OMNIA
+// + pink dot ring + "Tap anywhere to enter"). The splash does NOT fade
+// early when the model loads — the model lands on stage silently
+// behind it (activateModel no longer dismisses the splash or opens
+// anything). The avatar is first seen on the style page, after a
+// gender pick. There is NO avatar showcase, NO "Tap to continue"
+// hint, NO full-screen stage class — that whole v6.7.4
+// showcase was removed by Niecee's correction (Nov 30, 22:06 ET).
+const INTRO_MS = 40000;
+const INTRO_T0 = Date.now();
+let openingDone = false;
+// Lab hook (not a product setting): a URL param (?introMs=3000) or
+// window.__omniaIntroMs shortens the intro so the lab can verify the
+// auto-advance without waiting 40 real seconds. The live site has no
+// param, so it always gets the real 40s.
+function introDurationMs() {
+  const q = new URLSearchParams(location.search).get('introMs');
+  const fromUrl = q !== null ? parseInt(q, 10) : NaN;
+  const fromHook = (typeof window.__omniaIntroMs === 'number') ? window.__omniaIntroMs : NaN;
+  const v = Number.isFinite(fromUrl) ? fromUrl : fromHook;
+  return (Number.isFinite(v) && v >= 0) ? v : INTRO_MS;
+}
+function introRemainingMs() {
+  return Math.max(0, introDurationMs() - (Date.now() - INTRO_T0));
+}
+// Open the creator: dismiss the splash (if it is still up) and open
+// Choose Gender. Fires once — from the 40s deadline, or from a tap on
+// the splash (the splash's click handler calls this, not dismissSplash
+// alone). The opening never replays: reopening the wizard calls
+// openWizard() directly and never comes back here.
+function openCreator() {
+  if (openingDone) return;
+  openingDone = true;
+  if (!splashDismissed) dismissSplash();
+  if (!wizardAutoOpened) { wizardAutoOpened = true; openWizard(); }
+}
+// The 40s deadline from page open. Fires once, whatever the model is
+// doing — if the model has NOT loaded by 40s, Choose Gender opens
+// anyway (page 1 is full-screen and needs no avatar). The splash is
+// dismissed too, so the page is actually visible — the load status /
+// error still shows in the sidebar status line (setModelStatus writes
+// there too). The model keeps loading behind the wizard and shows on
+// page 2.
+setTimeout(() => { openCreator(); }, introDurationMs());
 
 // --- skin tone: which materials are skin? ---
 // VRoid models (Niecee, Ren): MToon materials named N00_000_00_Face_00_SKIN
@@ -903,12 +929,10 @@ function applyWizardLook(vrm) {
 }
 
 // --- open / close ---
-function maybeOpenWizard() {
-  if (wizardAutoOpened) return;
-  wizardAutoOpened = true;
-  // The splash fade is 0.6s; the wizard arrives just as it clears.
-  setTimeout(() => { openWizard(); }, 1000);
-}
+// v6.7.5: the old maybe-open helper is GONE — the model landing on
+// stage no longer opens anything. The creator opens from the 40s
+// deadline or a tap on the splash (openCreator, above), never from
+// activateModel.
 function openWizard() {
   const w = document.getElementById('omnia-wizard');
   if (!w) return;
@@ -925,13 +949,7 @@ function openWizard() {
   updateNoModelNote();
   // Always restart the flow at step 1 — reopening mid-flow at step 3
   // was confusing. The picks themselves (gender/style/skin/height) are
-  // kept and shown highlighted. v6.7.3: the signature picks (gesture /
-  // expression) sync FROM the studio state on reopen, so a gesture or
-  // face picked in the studio shows picked in the wizard too. (If the
-  // studio hand is an attitude like Hands on Hips, no gesture pick
-  // matches — the grid honestly shows nothing picked.)
-  wizardGesture = currentHand;
-  wizardExpr = currentExpr;
+  // kept and shown highlighted.
   wizardPage = 1;
   wizardGo(wizardPage);
   syncWizardPicks();
@@ -961,7 +979,6 @@ function syncWizardPicks() {
   const h = document.getElementById('wiz-height');
   if (h) h.value = String(wizardHeight);
   updateHeightLabel();
-  syncWizardSignature();
   syncWizardKatana();
 }
 function updateHeightLabel() {
@@ -987,14 +1004,13 @@ function wizardGo(n) {
   const page = document.getElementById('wiz-page-' + n);
   if (page) page.classList.add('active');
   const steps = document.getElementById('wiz-steps');
-  if (steps) steps.textContent = 'Step ' + n + ' of 4';
+  if (steps) steps.textContent = 'Step ' + n + ' of 3';
   const next = document.getElementById('wiz-next');
   const done = document.getElementById('wiz-done');
-  if (next) next.classList.toggle('hidden', n === 4);
-  if (done) done.classList.toggle('hidden', n !== 4);
+  if (next) next.classList.toggle('hidden', n === 3);
+  if (done) done.classList.toggle('hidden', n !== 3);
   if (n === 2) { wizardRenderStyles(); wizardShowGenderModel(); }
   if (n === 3) syncWizardKatana();
-  if (n === 4) syncWizardSignature();
   updateNoModelNote();
   updateWizardNext();
 }
@@ -1022,12 +1038,10 @@ function updateWizardNext() {
   if (wizardPage === 1) next.disabled = !wizardGender;
   else if (wizardPage === 2) next.disabled = !wizardStyle;
   else if (wizardPage === 3) next.disabled = false; // skin/height have defaults; the wardrobe is optional
-  else next.disabled = true;
 }
 function wizardNext() {
   if (wizardPage === 1 && wizardGender) wizardGo(2);
   else if (wizardPage === 2 && wizardStyle) wizardGo(3);
-  else if (wizardPage === 3) wizardGo(4);
 }
 function wizardDone() {
   closeWizard();
@@ -1123,58 +1137,11 @@ function syncWizardKatana() {
 }
 function wizardToggleKatana() {
   // The katana is the ONE wardrobe piece that really exists — call the
-  // studio's own toggle, so the sidebar toggle, the model-switch
-  // re-attach and the visible avatar all stay in step.
+  // studio's own toggle, so the model-switch re-attach and the visible
+  // avatar all stay in step. (v6.7.5: there is no sidebar katana toggle
+  // any more — the wardrobe toggle is the only one.)
   toggleKatana();
   syncWizardKatana();
-}
-
-// --- page 4: your signature (v6.7.3) ---
-// Both picks call the studio's OWN setHand / setExpr AS-IS — the same
-// functions the sidebar Hands / Face tabs call. No finger tuning here:
-// the gestures were shelved Nov 27 (they never read clean live — see
-// review-v59/FINDINGS.md), so this page reuses them exactly as they are.
-function syncSidebarHand(g) {
-  // setHand already cleared the hand-grid actives; light up the sidebar
-  // button for the same gesture so the studio agrees with the wizard.
-  let match = null;
-  document.querySelectorAll('#hand-grid .pose-btn').forEach(b => {
-    b.classList.remove('active');
-    if ((b.getAttribute('onclick') || '').indexOf("setHand('" + g + "'") !== -1) match = b;
-  });
-  if (match) match.classList.add('active');
-}
-function syncSidebarExpr(e) {
-  // setExpr with a null button leaves the sidebar highlight alone, so
-  // sync it by hand: clear the Face row, light up the matching button.
-  let match = null;
-  document.querySelectorAll('#row-face .pose-btn').forEach(b => {
-    b.classList.remove('active');
-    if ((b.getAttribute('onclick') || '').indexOf("setExpr('" + e + "'") !== -1) match = b;
-  });
-  if (match) match.classList.add('active');
-}
-function syncWizardSignature() {
-  document.querySelectorAll('#wiz-gesture-picks .wiz-pick').forEach(p => {
-    p.classList.toggle('picked', p.dataset.gesture === wizardGesture);
-  });
-  document.querySelectorAll('#wiz-expr-picks .wiz-pick').forEach(p => {
-    p.classList.toggle('picked', p.dataset.expr === wizardExpr);
-  });
-  syncSidebarHand(wizardGesture);
-  syncSidebarExpr(wizardExpr);
-}
-function wizardPickGesture(g, btn) {
-  wizardGesture = g;
-  document.querySelectorAll('#wiz-gesture-picks .wiz-pick').forEach(p => p.classList.toggle('picked', p === btn));
-  setHand(g, null); // studio's own — clears the sidebar hand highlight, then...
-  syncSidebarHand(g); // ...light the matching sidebar button back up.
-}
-function wizardPickExpr(e, btn) {
-  wizardExpr = e;
-  document.querySelectorAll('#wiz-expr-picks .wiz-pick').forEach(p => p.classList.toggle('picked', p === btn));
-  setExpr(e, null); // studio's own — a null button leaves highlights alone...
-  syncSidebarExpr(e); // ...so sync the Face row by hand.
 }
 
 // --- build the wizard DOM (runs at module load, after the sidebar exists) ---
@@ -1188,19 +1155,13 @@ function wizardPickExpr(e, btn) {
     ' onclick="wizardPickSkin(\'' + s.key + '\', this)"></button>').join('');
   const comingNext = WIZARD_COMING_NEXT.map(f => '<span class="wiz-next-chip">' + f + '</span>').join('');
   const accessoryNext = WIZARD_ACCESSORY_NEXT.map(f => '<span class="wiz-next-chip">' + f + '</span>').join('');
-  const gesturePicks = WIZARD_GESTURES.map(g =>
-    '<button class="wiz-pick' + (g.key === wizardGesture ? ' picked' : '') + '" data-gesture="' + g.key + '"' +
-    ' onclick="wizardPickGesture(\'' + g.key + '\', this)"><span class="ico">' + g.icon + '</span>' + g.name + '</button>').join('');
-  const exprPicks = WIZARD_EXPRESSIONS.map(e =>
-    '<button class="wiz-pick' + (e.key === wizardExpr ? ' picked' : '') + '" data-expr="' + e.key + '"' +
-    ' onclick="wizardPickExpr(\'' + e.key + '\', this)"><span class="ico">' + e.icon + '</span>' + e.name + '</button>').join('');
   el.innerHTML =
     '<div id="wiz-nomodel"><div class="wiz-nomodel-inner">' +
       '<div class="wiz-nomodel-title">No model for this yet</div>' +
       '<div class="wiz-nomodel-text">Non-binary doesn\'t have an avatar model yet, so there\'s nothing to show here. Pick Male or Female to see your avatar while you style it.</div>' +
     '</div></div>' +
     '<div class="wiz-panel">' +
-    '<div class="wiz-steps" id="wiz-steps">Step 1 of 4</div>' +
+    '<div class="wiz-steps" id="wiz-steps">Step 1 of 3</div>' +
     '<div class="wiz-page active" id="wiz-page-1">' +
       '<div class="wiz-title">Choose gender</div>' +
       '<div class="wiz-cards">' +
@@ -1240,16 +1201,6 @@ function wizardPickExpr(e, btn) {
       '<div>' + comingNext + '</div>' +
       '<div class="wiz-sub">Hairstyles, eyes, lips, eyebrows, ears and noses are coming in the next build — no fake buttons here.</div>' +
     '</div>' +
-    '<div class="wiz-page" id="wiz-page-4">' +
-      '<button class="wiz-back" onclick="wizardGo(3)">← Back</button>' +
-      '<div class="wiz-title">Your signature</div>' +
-      '<div class="wiz-sub">Pick a hand gesture and a face — they show live on your avatar beside you.</div>' +
-      '<div class="wiz-mini">Hand gesture</div>' +
-      '<div class="wiz-pick-grid" id="wiz-gesture-picks">' + gesturePicks + '</div>' +
-      '<div class="wiz-sub">Same signs as the Hands tab — tap one and watch.</div>' +
-      '<div class="wiz-mini">Facial expression</div>' +
-      '<div class="wiz-pick-grid" id="wiz-expr-picks">' + exprPicks + '</div>' +
-    '</div>' +
     '<button class="wiz-next" id="wiz-next" onclick="wizardNext()" disabled aria-label="Next step">→</button>' +
     '<button class="wiz-done hidden" id="wiz-done" onclick="wizardDone()">Done ✓</button>' +
     '</div>';
@@ -1262,6 +1213,9 @@ function wizardPickExpr(e, btn) {
   mark.className = 'hidden';
   mark.innerHTML = OMNIA_LOGO_MARK_SVG;
   document.body.appendChild(mark);
+  // v6.7.5: the intro hint is GONE — no avatar showcase, so there is
+  // nothing to "continue" from. The splash's own "Tap anywhere to
+  // enter" line is the tap target now (it opens Choose Gender).
 })();
 
 window.openWizard = openWizard;
@@ -1273,28 +1227,34 @@ window.wizardPickGender = wizardPickGender;
 window.wizardPickStyle = wizardPickStyle;
 window.wizardPickSkin = wizardPickSkin;
 window.wizardSetHeight = wizardSetHeight;
-window.wizardPickGesture = wizardPickGesture;
-window.wizardPickExpr = wizardPickExpr;
 window.wizardToggleKatana = wizardToggleKatana;
 
-// v6.7.3 lab probe: the wizard's picks, the studio's live hand /
-// expression state, the live expression value on the model, and the
-// katana's attach state — so the lab can check the signature page
-// without guessing from pixels.
+// v6.7.5 lab probe: the logo-only opening's state and clock, so the
+// lab can check the splash is still up until 40s / a tap, and that
+// Choose Gender opens — without guessing from pixels.
+window.__omniaIntroState = () => ({
+  splashUp: !splashDismissed, done: openingDone,
+  elapsedMs: Date.now() - INTRO_T0, durationMs: introDurationMs(),
+  remainingMs: introRemainingMs()
+});
+
+// v6.7.5 lab probe: the wizard's picks, the studio's live hand /
+// expression state, and the katana's attach state. The wizard no
+// longer picks a gesture or an expression (step 4 is gone — they live
+// in the studio's Hand Gestures / Face tabs now), so the probe reports
+// the studio's live currentHand / currentExpr instead of wizard picks,
+// plus which model is on stage (the sidebar switcher is gone too).
 window.__omniaWizardState = () => {
-  const exprVrmKey = WIZARD_EXPR_VRM[wizardExpr] || null;
-  let exprValue = null;
-  try {
-    if (currentVrm && currentVrm.expressionManager) {
-      exprValue = exprVrmKey ? currentVrm.expressionManager.getValue(exprVrmKey) : 0;
-    }
-  } catch (err) { exprValue = null; }
   return {
     page: wizardPage, isOpen: wizardIsOpen,
     gender: wizardGender, style: wizardStyle, skin: wizardSkin, height: wizardHeight,
-    gesture: wizardGesture, expr: wizardExpr,
+    activeModel: activeModel,
+    // v6.7.5: the SELECTED model (initialises to 'niecee') is not the
+    // LOADED one — modelLoaded is the true signal (currentVrm is set
+    // in activateModel). The lab waits on this to prove the splash
+    // stays up after the model lands.
+    modelLoaded: !!currentVrm,
     currentHand: currentHand, currentExpr: currentExpr,
-    exprVrmKey: exprVrmKey, exprValue: exprValue,
     katanaVisible: katanaVisible,
     katanaAttached: !!(katanaGroup && katanaGroup.parent)
   };
@@ -1725,21 +1685,11 @@ window.toggleKatana = () => {
   if (btn) btn.classList.toggle('active', katanaVisible);
 };
 
-// Inject the katana toggle into the sidebar, right under the model switcher
-// (no index.html change needed — she still pastes ONE file). Runs after the
-// switcher IIFE above, so modelStatusEl already exists.
-(function injectKatanaToggle() {
-  const sidebar = document.getElementById('sidebar');
-  if (!sidebar) return;
-  const wrap = document.createElement('div');
-  wrap.innerHTML = '<div class="section-title">ACCESSORY</div>' +
-    '<div class="grid-2">' +
-    '<button id="katana-toggle" class="pose-btn" onclick="toggleKatana()">⚔️ Katana</button>' +
-    '</div>';
-  const statusWrap = modelStatusEl ? modelStatusEl.parentElement : null;
-  if (statusWrap && statusWrap.nextSibling) sidebar.insertBefore(wrap, statusWrap.nextSibling);
-  else sidebar.appendChild(wrap);
-})();
+// v6.7.5: the sidebar katana toggle is GONE — Niecee's correction
+// (Nov 30): the final studio page shows ONLY the 7 dropdown rows.
+// The katana is toggled in wizard step 3's wardrobe now, and
+// toggleKatana() itself is untouched (null-safe for the missing
+// sidebar button). The katana still rides every model.
 
 window.togglePause = () => {
   isPaused = !isPaused;
