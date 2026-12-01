@@ -1,4 +1,4 @@
-<!-- Omnia VRM Studio — index v6.7.1 'avatar appears from the style page on': v6.7's 7 dropdown accordion rows, reopen button and phone layout are UNCHANGED. New: from the style page on, the wizard becomes a right-hand panel and the avatar shows on the stage beside it (page 1 stays full-screen with no avatar); the stage-hide rule is split-aware, and a 'No model for this yet' note covers the stage area for Non-binary. No button, handler or model code changed — only the wizard styles. Pairs with script v6.7.1. -->
+<!-- Omnia VRM Studio — index v6.7.3 'wardrobe + your signature': v6.7.1's 7 dropdown accordion rows, reopen button and phone layout are UNCHANGED. New: the wizard is 4 steps — page 3 adds the wardrobe styles (katana toggle, coming-next chips) and page 4 adds the compact 2-column signature pick grids. No button, handler or model code changed — only the wizard styles. Pairs with script v6.7.3. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,12 +30,17 @@
     .acc-row.active .chev { color: #fff; transform: rotate(180deg); }
     .acc-panel { display: none; }
     .acc-panel.active { display: block; }
-    /* ---------- CREATE YOUR AVATAR WIZARD (v6.7.1) ---------- */
-    /* v6.7.1: page 1 stays ONE BIG FULL-SCREEN page (no avatar). From
-       page 2 on, the wizard becomes a right-hand panel and the avatar
-       shows on the stage beside it — the split rules at the end of this
-       block (body.wizard-split). Non-binary has no model: the stage area
-       shows the honest #wiz-nomodel note instead of a wrong model. */
+    /* ---------- CREATE YOUR AVATAR WIZARD (v6.7.3) ---------- */
+    /* v6.7.3: FOUR steps now — page 3 "Style your character" adds the
+       WARDROBE below skin tone + height (the katana is a real On/Off
+       toggle; tops / bottoms / shoes are honest "coming next" lines),
+       and page 4 "Your signature" picks a hand gesture + a facial
+       expression in compact 2-column .wiz-pick grids. The rest is
+       v6.7.1: page 1 stays ONE BIG FULL-SCREEN page (no avatar), from
+       page 2 on the wizard is a right-hand panel and the avatar shows
+       on the stage beside it (body.wizard-split), and Non-binary has
+       no model — the stage area shows the honest #wiz-nomodel note
+       instead of a wrong model. */
     /* Niecee's correction of v6.6: the wizard is ONE BIG FULL-SCREEN page
        — after the logo splash, no avatar shows yet. The wizard covers the
        whole screen with an opaque background; the stage is hidden while
@@ -74,6 +79,8 @@
     @media (hover: hover) {
       .wiz-card:hover { filter: drop-shadow(0 0 6px rgba(255,46,136,.4)) drop-shadow(0 0 16px rgba(255,46,136,.2)); }
       .wiz-swatch:hover { filter: drop-shadow(0 0 6px rgba(255,46,136,.45)); }
+      .wiz-pick:hover { filter: drop-shadow(0 0 6px rgba(255,46,136,.4)) drop-shadow(0 0 16px rgba(255,46,136,.2)); }
+      .wiz-katana-toggle:hover { filter: drop-shadow(0 0 6px rgba(255,46,136,.4)); }
     }
     .wiz-back { background: none; border: none; color: #8b93b0; font-size: 14px; cursor: pointer; text-align: left; padding: 0; }
     .wiz-skip { background: none; border: none; color: #8b93b0; font-size: 13px; cursor: pointer; text-decoration: underline; text-align: left; padding: 0; }
@@ -81,6 +88,18 @@
     .wiz-swatch { width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); cursor: pointer; padding: 0; }
     .wiz-swatch.picked { border-color: #FF2E88; box-shadow: 0 0 0 2px #FF2E88; animation: wizPickGlow 1.6s ease-in-out infinite; }
     .wiz-next-chip { display: inline-block; background: #1a1f2e; border: 1px dashed rgba(255,255,255,0.18); color: #8b93b0; border-radius: 16px; padding: 6px 11px; font-size: 12px; margin: 0 6px 6px 0; }
+    .wiz-mini { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #d8deef; text-transform: uppercase; }
+    /* The signature picks (v6.7.3, page 4): compact 2-column grids of
+       small buttons — same pink-glow picked state as the big cards. */
+    .wiz-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .wiz-pick { background: #1a1f2e; color: #d8deef; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 12px 10px; font-size: 14px; cursor: pointer; text-align: left; }
+    .wiz-pick .ico { margin-right: 6px; }
+    .wiz-pick.picked { border-color: #FF2E88; background: #2b1530; box-shadow: 0 0 0 1px #FF2E88 inset; animation: wizPickGlow 1.6s ease-in-out infinite; }
+    /* The katana toggle (v6.7.3, page 3 wardrobe): the ONE wardrobe
+       piece that really exists. Full-width, with a live On/Off state —
+       the pink glow when it is on, calm when it is off. */
+    .wiz-katana-toggle { width: 100%; background: #1a1f2e; color: #d8deef; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 13px 12px; font-size: 15px; font-weight: 700; cursor: pointer; text-align: left; }
+    .wiz-katana-toggle.on { border-color: #FF2E88; background: #2b1530; box-shadow: 0 0 0 1px #FF2E88 inset; animation: wizPickGlow 1.6s ease-in-out infinite; }
     #wiz-height { width: 100%; accent-color: #FF2E88; }
     .wiz-next, .wiz-done { position: fixed; right: 28px; bottom: 28px; height: 56px; border: none; background: #FF2E88; color: #fff; cursor: pointer; box-shadow: 0 0 18px rgba(255,46,136,.75), 0 0 42px rgba(255,46,136,.35); animation: wizGlow 1.6s ease-in-out infinite; }
     .wiz-next { width: 56px; border-radius: 50%; font-size: 24px; line-height: 1; }
@@ -131,6 +150,9 @@
     #omnia-wizard.split .wiz-card { padding: 16px 8px; font-size: 13px; border-radius: 10px; }
     #omnia-wizard.split .wiz-card .ico { font-size: 30px; margin-bottom: 6px; }
     #omnia-wizard.split .wiz-card .nm { font-size: 14px; font-weight: 600; }
+    #omnia-wizard.split .wiz-pick { padding: 10px 8px; font-size: 13px; }
+    #omnia-wizard.split .wiz-katana-toggle { padding: 11px 10px; font-size: 14px; }
+    #omnia-wizard.split .wiz-mini { font-size: 11px; }
     /* The honest "no model" note (v6.7.1): Non-binary has no model, so
        on pages 2-3 the stage area — the left side, beside the panel —
        shows this instead of a wrong model. Opaque, so the model loaded
