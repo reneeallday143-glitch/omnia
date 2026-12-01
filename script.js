@@ -1,16 +1,19 @@
-// Omnia VRM Studio — script v6.7.1 'avatar appears from the style page on':
-// Niecee's timing fix on v6.7 — page 1 ("Choose gender") stays ONE BIG
-// FULL-SCREEN page with NO avatar, but from the NEXT setup page on, the
-// avatar appears on the side while she keeps setting up: pages 2 and 3
-// switch to the split layout (avatar on the stage left, wizard panel on
-// the right), so she can watch the model change while she styles it.
-// Non-binary may now go on to page 2, where the honest "No model for
-// this yet" note covers the stage area instead of a wrong model. Page 3's
-// subtitle is true again ("tap one and watch them change"). The v6.7
-// music (ominous + nostalgic, WebAudio, no file), the persistent logo
-// mark, the picked-card glow and everything else in v6.7 (logo-only
-// splash, three models, katana, poses, fingers, dances, mocap, skin tone
-// + height) is UNCHANGED. Pairs with index v6.7.1.
+// Omnia VRM Studio — script v6.7.3 'wardrobe + your signature':
+// Niecee's step redesign (Nov 30): the wizard is now FOUR steps.
+// Page 1 "Choose gender" stays ONE BIG FULL-SCREEN page with NO avatar;
+// page 2 "Choose a style" stays split (avatar on the side). Page 3
+// "Style your character" adds the WARDROBE below skin tone + height —
+// Accessories (the katana is a REAL On/Off toggle, live on the model;
+// Headphones / Sunglasses / Chain are "coming next"), Tops / Bottoms /
+// Shoes ("coming next" — no swappable pieces exist yet). Page 4 "Your
+// signature" picks a hand gesture + a facial expression, both live on
+// the avatar, calling the studio's OWN setHand / setExpr AS-IS — no
+// finger tuning (the gestures were shelved Nov 27; this page reuses
+// them exactly as the Hands / Face tabs do). The legendary music swell
+// (v6.7.2), the persistent logo mark, the picked-card glow and
+// everything else in v6.7.2 (logo-only splash, three models, katana,
+// poses, fingers, dances, mocap, skin tone + height) is UNCHANGED.
+// Pairs with index v6.7.3.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -714,39 +717,38 @@ window.switchModel = (key) => { loadModel(key); };
   modelStatusEl = document.getElementById('model-status');
 })();
 
-// ===== CREATE YOUR AVATAR WIZARD (v6.7.1) =====
-// Niecee's timing fix on v6.7: page 1 ("Choose gender") stays ONE BIG
-// FULL-SCREEN page with NO avatar — but from the NEXT setup page on,
-// the avatar appears on the side while she keeps setting up. So the
-// wizard is full-screen on page 1 only; pages 2 and 3 switch to the
-// split layout (v6.6's: avatar on the stage left, wizard panel on the
-// right) so she can watch the model change while she styles it. The
-// v6.7 rule "no avatar until Done" is wrong for pages 2 and 3.
-//   - Page 1: full-screen, stage hidden (body.wizard-open hides
-//     #stage-wrap — visibility:hidden, NOT display:none: the renderer
-//     sizes itself from stageWrap.clientWidth/Height, and display:none
-//     would zero those and break the camera on the next resize).
-//   - Pages 2-3: body gets .wizard-split, the wizard becomes a
-//     right-hand panel, the stage shows. Arriving on page 2 loads the
-//     picked gender's default (Female -> Niecee, Male -> Ren) — or the
-//     style already picked. Non-binary has no model: the stage area
-//     shows an honest note ("No model for this yet") instead of a
-//     wrong model, and the style page still works (every style explains
-//     itself as not built, arrow stays disabled).
-//   - Page 3's subtitle is true again: "tap one and watch them change"
-//     — the model is visible on the side while you pick, so skin tone
-//     and height show live, no Done needed to see them.
+// ===== CREATE YOUR AVATAR WIZARD (v6.7.3) =====
+// Niecee's step redesign (Nov 30): the wizard is now FOUR steps.
+//   - Page 1 "Choose gender": ONE BIG FULL-SCREEN page, NO avatar
+//     (body.wizard-open hides #stage-wrap — visibility:hidden, NOT
+//     display:none: the renderer sizes itself from
+//     stageWrap.clientWidth/Height, and display:none would zero those
+//     and break the camera on the next resize).
+//   - Page 2 "Choose a style": split layout — avatar on the stage
+//     left, wizard panel on the right. Arriving loads the picked
+//     gender's default (Female -> Niecee, Male -> Ren) — or the style
+//     already picked. Non-binary has no model: the stage area shows an
+//     honest note ("No model for this yet") instead of a wrong model.
+//   - Page 3 "Style your character": skin tone + height (real, live
+//     on the model) at the top, then the WARDROBE — Accessories (the
+//     katana is a REAL toggle, live on the model; Headphones /
+//     Sunglasses / Chain are "coming next"), Tops / Bottoms / Shoes
+//     ("coming next" — no swappable pieces exist yet). Only the
+//     katana actually changes the model.
+//   - Page 4 "Your signature": pick a hand gesture + a facial
+//     expression, both live on the avatar beside you. Both call the
+//     studio's OWN setHand / setExpr AS-IS — no finger tuning here:
+//     the gestures were shelved Nov 27 (they never read clean live;
+//     see review-v59/FINDINGS.md), so this page reuses them exactly
+//     as the Hands / Face tabs do. Done hands the studio back with
+//     the picks applied.
 // Cards say PLAIN "Male" / "Female" / "Non-binary" and "Anime" /
 // "Realistic" / "2D" — no model names, no "ready now" subtitles. A
 // combo with no model still says so honestly, but only as an explanation
 // shown when you tap it: the arrow stays disabled and no wrong model
-// ever loads. Page 3 is unchanged from v6.7 (skin tone + height that
-// really change the model; hairstyle / eyes / lips / eyebrows / ears /
-// nose are "coming next", never dead buttons).
+// ever loads. Hairstyle / eyes / lips / eyebrows / ears / nose are
+// "coming next", never dead buttons.
 
-// (v6.7.1, third pass) Page 1 stays full-screen with no avatar, but
-// from page 2 on the wizard is a side panel and the avatar shows beside
-// it — see wizardGo / wizardShowGenderModel / updateNoModelNote above.
 // (v6.7, second pass) Page 1's heading is just "Choose gender" — plain,
 // nothing extra. And the Omnia logo stays on screen after the splash
 // fades: a small Slash mark, top-left, on every screen after that (all
@@ -811,9 +813,52 @@ const WIZARD_SKINS = [
 // Features that need new assets (no hairstyle/eye/lip/brow/ear/nose meshes
 // exist for any model) — shown as "coming next", never as fake controls.
 const WIZARD_COMING_NEXT = ['Hairstyle', 'Eyes', 'Lips', 'Eyebrows', 'Ears', 'Nose'];
+// v6.7.3, step 3 wardrobe: accessories that need new assets (no
+// headphone / sunglasses / chain meshes exist for any model) — shown as
+// "coming next", never as fake controls. The katana is the one accessory
+// that really exists (built v6.2) and gets a real toggle, not a chip.
+const WIZARD_ACCESSORY_NEXT = ['Headphones', 'Sunglasses', 'Chain'];
+// v6.7.3, step 4 "Your signature": the studio's OWN hand gestures and
+// facial expressions, same keys / icons / names as the sidebar Hands /
+// Face tabs — picked here they call setHand / setExpr as-is.
+const WIZARD_GESTURES = [
+  { key: 'relaxed', icon: '🫳', name: 'Relaxed Hands' },
+  { key: 'peace', icon: '✌️', name: 'Peace Sign' },
+  { key: 'kheart', icon: '🫰', name: 'Korean Heart' },
+  { key: 'rock', icon: '🤘', name: 'Rock On' },
+  { key: 'omniaSign', icon: '🔺', name: 'Omnia Prism Sign' },
+  { key: 'bird', icon: '🖕', name: 'Middle Finger' },
+  { key: 'rebel2', icon: '🖕🖕', name: 'Double Middle Finger' },
+  { key: 'westside', icon: '🇼', name: 'West Coast W' },
+  { key: 'vulcan', icon: '🖖', name: 'Vulcan Salute' },
+  { key: 'shaka', icon: '🤙', name: 'Shaka / Hang Loose' }
+];
+const WIZARD_EXPRESSIONS = [
+  { key: 'neutral', icon: '😐', name: 'Neutral' },
+  { key: 'happy', icon: '😄', name: 'Happy' },
+  { key: 'oh', icon: '😮', name: 'Big Grin' },
+  { key: 'sad', icon: '😢', name: 'Sad' },
+  { key: 'sorrow', icon: '😭', name: 'Crying' },
+  { key: 'angry', icon: '😠', name: 'Angry' },
+  { key: 'furious', icon: '😡', name: 'Furious' },
+  { key: 'surprised', icon: '😲', name: 'Surprised' },
+  { key: 'shocked', icon: '😱', name: 'Shocked' },
+  { key: 'wink', icon: '😉', name: 'Wink' },
+  { key: 'smug', icon: '😏', name: 'Smug' },
+  { key: 'relaxed', icon: '😴', name: 'Sleepy' }
+];
+// v6.7.3: studio expression key -> the VRM expression name the pose
+// engine actually drives (applyPoseAndExpressions), for the probe's live
+// value. Neutral drives nothing — every value sits at 0.
+const WIZARD_EXPR_VRM = {
+  happy: 'happy', smug: 'happy', oh: 'oh', sad: 'sad', sorrow: 'sad',
+  angry: 'angry', furious: 'angry', surprised: 'surprised', shocked: 'surprised',
+  relaxed: 'relaxed', wink: 'blinkLeft', neutral: null
+};
 
 let wizardGender = null, wizardStyle = null;
 let wizardSkin = 'original', wizardHeight = 1.0;
+let wizardGesture = 'relaxed', wizardExpr = 'neutral';
 let wizardPage = 1, wizardAutoOpened = false, wizardIsOpen = false;
 
 // --- skin tone: which materials are skin? ---
@@ -880,7 +925,13 @@ function openWizard() {
   updateNoModelNote();
   // Always restart the flow at step 1 — reopening mid-flow at step 3
   // was confusing. The picks themselves (gender/style/skin/height) are
-  // kept and shown highlighted.
+  // kept and shown highlighted. v6.7.3: the signature picks (gesture /
+  // expression) sync FROM the studio state on reopen, so a gesture or
+  // face picked in the studio shows picked in the wizard too. (If the
+  // studio hand is an attitude like Hands on Hips, no gesture pick
+  // matches — the grid honestly shows nothing picked.)
+  wizardGesture = currentHand;
+  wizardExpr = currentExpr;
   wizardPage = 1;
   wizardGo(wizardPage);
   syncWizardPicks();
@@ -910,6 +961,8 @@ function syncWizardPicks() {
   const h = document.getElementById('wiz-height');
   if (h) h.value = String(wizardHeight);
   updateHeightLabel();
+  syncWizardSignature();
+  syncWizardKatana();
 }
 function updateHeightLabel() {
   const l = document.getElementById('wiz-height-label');
@@ -934,12 +987,14 @@ function wizardGo(n) {
   const page = document.getElementById('wiz-page-' + n);
   if (page) page.classList.add('active');
   const steps = document.getElementById('wiz-steps');
-  if (steps) steps.textContent = 'Step ' + n + ' of 3';
+  if (steps) steps.textContent = 'Step ' + n + ' of 4';
   const next = document.getElementById('wiz-next');
   const done = document.getElementById('wiz-done');
-  if (next) next.classList.toggle('hidden', n === 3);
-  if (done) done.classList.toggle('hidden', n !== 3);
+  if (next) next.classList.toggle('hidden', n === 4);
+  if (done) done.classList.toggle('hidden', n !== 4);
   if (n === 2) { wizardRenderStyles(); wizardShowGenderModel(); }
+  if (n === 3) syncWizardKatana();
+  if (n === 4) syncWizardSignature();
   updateNoModelNote();
   updateWizardNext();
 }
@@ -966,11 +1021,13 @@ function updateWizardNext() {
   if (!next) return;
   if (wizardPage === 1) next.disabled = !wizardGender;
   else if (wizardPage === 2) next.disabled = !wizardStyle;
+  else if (wizardPage === 3) next.disabled = false; // skin/height have defaults; the wardrobe is optional
   else next.disabled = true;
 }
 function wizardNext() {
   if (wizardPage === 1 && wizardGender) wizardGo(2);
   else if (wizardPage === 2 && wizardStyle) wizardGo(3);
+  else if (wizardPage === 3) wizardGo(4);
 }
 function wizardDone() {
   closeWizard();
@@ -1056,6 +1113,70 @@ function wizardSetHeight(val) {
   applyHeightTo(currentVrm, wizardHeight);
 }
 
+// --- page 3: wardrobe (v6.7.3) ---
+function syncWizardKatana() {
+  const btn = document.getElementById('wiz-katana-toggle');
+  const state = document.getElementById('wiz-katana-state');
+  if (!btn || !state) return;
+  btn.classList.toggle('on', katanaVisible);
+  state.textContent = katanaVisible ? 'On' : 'Off';
+}
+function wizardToggleKatana() {
+  // The katana is the ONE wardrobe piece that really exists — call the
+  // studio's own toggle, so the sidebar toggle, the model-switch
+  // re-attach and the visible avatar all stay in step.
+  toggleKatana();
+  syncWizardKatana();
+}
+
+// --- page 4: your signature (v6.7.3) ---
+// Both picks call the studio's OWN setHand / setExpr AS-IS — the same
+// functions the sidebar Hands / Face tabs call. No finger tuning here:
+// the gestures were shelved Nov 27 (they never read clean live — see
+// review-v59/FINDINGS.md), so this page reuses them exactly as they are.
+function syncSidebarHand(g) {
+  // setHand already cleared the hand-grid actives; light up the sidebar
+  // button for the same gesture so the studio agrees with the wizard.
+  let match = null;
+  document.querySelectorAll('#hand-grid .pose-btn').forEach(b => {
+    b.classList.remove('active');
+    if ((b.getAttribute('onclick') || '').indexOf("setHand('" + g + "'") !== -1) match = b;
+  });
+  if (match) match.classList.add('active');
+}
+function syncSidebarExpr(e) {
+  // setExpr with a null button leaves the sidebar highlight alone, so
+  // sync it by hand: clear the Face row, light up the matching button.
+  let match = null;
+  document.querySelectorAll('#row-face .pose-btn').forEach(b => {
+    b.classList.remove('active');
+    if ((b.getAttribute('onclick') || '').indexOf("setExpr('" + e + "'") !== -1) match = b;
+  });
+  if (match) match.classList.add('active');
+}
+function syncWizardSignature() {
+  document.querySelectorAll('#wiz-gesture-picks .wiz-pick').forEach(p => {
+    p.classList.toggle('picked', p.dataset.gesture === wizardGesture);
+  });
+  document.querySelectorAll('#wiz-expr-picks .wiz-pick').forEach(p => {
+    p.classList.toggle('picked', p.dataset.expr === wizardExpr);
+  });
+  syncSidebarHand(wizardGesture);
+  syncSidebarExpr(wizardExpr);
+}
+function wizardPickGesture(g, btn) {
+  wizardGesture = g;
+  document.querySelectorAll('#wiz-gesture-picks .wiz-pick').forEach(p => p.classList.toggle('picked', p === btn));
+  setHand(g, null); // studio's own — clears the sidebar hand highlight, then...
+  syncSidebarHand(g); // ...light the matching sidebar button back up.
+}
+function wizardPickExpr(e, btn) {
+  wizardExpr = e;
+  document.querySelectorAll('#wiz-expr-picks .wiz-pick').forEach(p => p.classList.toggle('picked', p === btn));
+  setExpr(e, null); // studio's own — a null button leaves highlights alone...
+  syncSidebarExpr(e); // ...so sync the Face row by hand.
+}
+
 // --- build the wizard DOM (runs at module load, after the sidebar exists) ---
 (function injectWizard() {
   const el = document.createElement('div');
@@ -1066,13 +1187,20 @@ function wizardSetHeight(val) {
     ' style="background:' + s.swatch + '" title="' + s.name + '" aria-label="Skin tone: ' + s.name + '"' +
     ' onclick="wizardPickSkin(\'' + s.key + '\', this)"></button>').join('');
   const comingNext = WIZARD_COMING_NEXT.map(f => '<span class="wiz-next-chip">' + f + '</span>').join('');
+  const accessoryNext = WIZARD_ACCESSORY_NEXT.map(f => '<span class="wiz-next-chip">' + f + '</span>').join('');
+  const gesturePicks = WIZARD_GESTURES.map(g =>
+    '<button class="wiz-pick' + (g.key === wizardGesture ? ' picked' : '') + '" data-gesture="' + g.key + '"' +
+    ' onclick="wizardPickGesture(\'' + g.key + '\', this)"><span class="ico">' + g.icon + '</span>' + g.name + '</button>').join('');
+  const exprPicks = WIZARD_EXPRESSIONS.map(e =>
+    '<button class="wiz-pick' + (e.key === wizardExpr ? ' picked' : '') + '" data-expr="' + e.key + '"' +
+    ' onclick="wizardPickExpr(\'' + e.key + '\', this)"><span class="ico">' + e.icon + '</span>' + e.name + '</button>').join('');
   el.innerHTML =
     '<div id="wiz-nomodel"><div class="wiz-nomodel-inner">' +
       '<div class="wiz-nomodel-title">No model for this yet</div>' +
       '<div class="wiz-nomodel-text">Non-binary doesn\'t have an avatar model yet, so there\'s nothing to show here. Pick Male or Female to see your avatar while you style it.</div>' +
     '</div></div>' +
     '<div class="wiz-panel">' +
-    '<div class="wiz-steps" id="wiz-steps">Step 1 of 3</div>' +
+    '<div class="wiz-steps" id="wiz-steps">Step 1 of 4</div>' +
     '<div class="wiz-page active" id="wiz-page-1">' +
       '<div class="wiz-title">Choose gender</div>' +
       '<div class="wiz-cards">' +
@@ -1098,9 +1226,29 @@ function wizardSetHeight(val) {
       '<div class="wiz-sub">Height</div>' +
       '<input type="range" id="wiz-height" min="0.9" max="1.1" step="0.05" value="1" oninput="wizardSetHeight(this.value)" aria-label="Height">' +
       '<div class="wiz-sub" id="wiz-height-label">Height: 1.00× — her height</div>' +
+      '<div class="wiz-mini">Wardrobe</div>' +
+      '<div class="wiz-mini">Accessories</div>' +
+      '<button class="wiz-katana-toggle" id="wiz-katana-toggle" onclick="wizardToggleKatana()">⚔️ Katana <span id="wiz-katana-state">Off</span></button>' +
+      '<div>' + accessoryNext + '</div>' +
+      '<div class="wiz-mini">Tops</div>' +
+      '<div class="wiz-sub">Coming next — no swappable tops yet.</div>' +
+      '<div class="wiz-mini">Bottoms</div>' +
+      '<div class="wiz-sub">Coming next — no swappable bottoms yet.</div>' +
+      '<div class="wiz-mini">Shoes</div>' +
+      '<div class="wiz-sub">Coming next — no swappable shoes yet.</div>' +
       '<div class="wiz-sub">Coming next — these need new pieces made for each model</div>' +
       '<div>' + comingNext + '</div>' +
       '<div class="wiz-sub">Hairstyles, eyes, lips, eyebrows, ears and noses are coming in the next build — no fake buttons here.</div>' +
+    '</div>' +
+    '<div class="wiz-page" id="wiz-page-4">' +
+      '<button class="wiz-back" onclick="wizardGo(3)">← Back</button>' +
+      '<div class="wiz-title">Your signature</div>' +
+      '<div class="wiz-sub">Pick a hand gesture and a face — they show live on your avatar beside you.</div>' +
+      '<div class="wiz-mini">Hand gesture</div>' +
+      '<div class="wiz-pick-grid" id="wiz-gesture-picks">' + gesturePicks + '</div>' +
+      '<div class="wiz-sub">Same signs as the Hands tab — tap one and watch.</div>' +
+      '<div class="wiz-mini">Facial expression</div>' +
+      '<div class="wiz-pick-grid" id="wiz-expr-picks">' + exprPicks + '</div>' +
     '</div>' +
     '<button class="wiz-next" id="wiz-next" onclick="wizardNext()" disabled aria-label="Next step">→</button>' +
     '<button class="wiz-done hidden" id="wiz-done" onclick="wizardDone()">Done ✓</button>' +
@@ -1125,8 +1273,34 @@ window.wizardPickGender = wizardPickGender;
 window.wizardPickStyle = wizardPickStyle;
 window.wizardPickSkin = wizardPickSkin;
 window.wizardSetHeight = wizardSetHeight;
+window.wizardPickGesture = wizardPickGesture;
+window.wizardPickExpr = wizardPickExpr;
+window.wizardToggleKatana = wizardToggleKatana;
 
-// ===== BACKGROUND MUSIC — THE ICEBREAKER (v6.7) =====
+// v6.7.3 lab probe: the wizard's picks, the studio's live hand /
+// expression state, the live expression value on the model, and the
+// katana's attach state — so the lab can check the signature page
+// without guessing from pixels.
+window.__omniaWizardState = () => {
+  const exprVrmKey = WIZARD_EXPR_VRM[wizardExpr] || null;
+  let exprValue = null;
+  try {
+    if (currentVrm && currentVrm.expressionManager) {
+      exprValue = exprVrmKey ? currentVrm.expressionManager.getValue(exprVrmKey) : 0;
+    }
+  } catch (err) { exprValue = null; }
+  return {
+    page: wizardPage, isOpen: wizardIsOpen,
+    gender: wizardGender, style: wizardStyle, skin: wizardSkin, height: wizardHeight,
+    gesture: wizardGesture, expr: wizardExpr,
+    currentHand: currentHand, currentExpr: currentExpr,
+    exprVrmKey: exprVrmKey, exprValue: exprValue,
+    katanaVisible: katanaVisible,
+    katanaAttached: !!(katanaGroup && katanaGroup.parent)
+  };
+};
+
+// ===== BACKGROUND MUSIC — THE ICEBREAKER (v6.7, legendary swell v6.7.2) =====
 // Niecee calls the creator opening "the icebreaker" and wants background
 // music with it — a nostalgic feeling while you create your avatar, and
 // OMINOUS too: minor-key, slow, dramatic, a little haunting — still
@@ -1145,6 +1319,19 @@ window.wizardSetHeight = wizardSetHeight;
 //     sine pluck with a short echo. It sits under the experience.
 //   - The music code touches NOTHING else: no pose, finger, mocap,
 //     switcher, crown or katana code is called or changed here.
+// v6.7.2 — THE LEGENDARY SWELL (her words, Nov 30: "the legendary music
+// when the app opens up"): the quiet mysterious start is still there —
+// but on that first tap the music now SWELLS EPIC, like a movie opening,
+// and lands on one big full chord as the logo lands / the wizard opens,
+// then settles back into the quiet moody loop. The swell is layered ON
+// the ominous + nostalgic loop, never a replacement: the bus rises from
+// the quiet 0.16 to a clear 0.40 over ~3.5s while a low drone climbs an
+// octave, the music box runs up the A-minor scale faster and brighter,
+// and a big Am chord (with the top octave ringing) hits at the peak —
+// then everything eases back to the quiet loop by ~6s. The peak is
+// modest by design (no clipping, no distortion) and the mute button
+// works through the whole thing. The swell plays ONCE per app open —
+// reopening the wizard later does NOT re-trigger it.
 // Chords: Am – F – Dm – E in A minor (i–VI–iv–V), one chord every 10
 // seconds (slow and dramatic). The E major chord carries G# — the
 // harmonic-minor raised 7th, the haunting note that makes the loop feel
@@ -1160,22 +1347,32 @@ const OMNIA_MUSIC_CHORDS = [
 const OMNIA_MUSIC_ARP = [0, 1, 2, 3, 4, 3, 2, 1]; // chord-tone steps, 4 = octave up
 const OMNIA_MUSIC_CHORD_SECS = 10;
 const OMNIA_MUSIC_ARP_SECS = 0.55;
+// The swell (v6.7.2): the quiet loop sits at 0.16; the opening swell
+// lifts the bus to 0.40 — clearly epic, still modest, no clipping.
+const OMNIA_MUSIC_LOOP_GAIN = 0.16;
+const OMNIA_SWELL_PEAK = 0.40;
+const OMNIA_SWELL_HIT_AT = 3.5; // seconds after the first tap: the big chord hit
+const OMNIA_SWELL_END = 6.0;    // seconds after the first tap: settled back to the loop
+// The swell's rising run: A minor climbing two octaves, one note every
+// 0.28s, so it crests right as the big chord hits.
+const OMNIA_SWELL_ARP = [220.00, 261.63, 329.63, 440.00, 523.25, 659.25, 880.00, 1046.50, 1318.51, 1760.00, 2093.00, 2637.00];
 
 let omniaAudioCtx = null, omniaMusicBus = null, omniaPadBus = null, omniaArpBus = null, omniaAnalyser = null;
-let omniaMusicStarted = false, omniaMusicMuted = false;
+let omniaMusicStarted = false, omniaMusicMuted = false, omniaSwellPlayed = false;
 let omniaMusicTimer = null, omniaNextNoteTime = 0, omniaArpStep = 0, omniaChordIdx = 0, omniaChordEndTime = 0;
 
-function omniaMusicPad(freqs, when, dur) {
+function omniaMusicPad(freqs, when, dur, gainLevel, cutoff) {
   // Warm pad: one quiet triangle wave per chord tone, slow attack and
   // release, through a lowpass so nothing is harsh. Darker than v6.7's
-  // first pass: lower cutoff (700Hz) and a slower 3s swell.
+  // first pass: lower cutoff (700Hz) and a slower 3s swell. The swell
+  // (v6.7.2) passes a brighter cutoff + louder gain for its one pad.
   const g = omniaAudioCtx.createGain();
   g.gain.setValueAtTime(0, when);
-  g.gain.linearRampToValueAtTime(0.04, when + 3);
-  g.gain.setValueAtTime(0.04, when + dur - 3);
+  g.gain.linearRampToValueAtTime(gainLevel === undefined ? 0.04 : gainLevel, when + 3);
+  g.gain.setValueAtTime(gainLevel === undefined ? 0.04 : gainLevel, when + dur - 3);
   g.gain.linearRampToValueAtTime(0, when + dur);
   const lp = omniaAudioCtx.createBiquadFilter();
-  lp.type = 'lowpass'; lp.frequency.value = 700;
+  lp.type = 'lowpass'; lp.frequency.value = cutoff === undefined ? 700 : cutoff;
   g.connect(lp); lp.connect(omniaPadBus);
   for (const f of freqs) {
     const o = omniaAudioCtx.createOscillator();
@@ -1183,12 +1380,13 @@ function omniaMusicPad(freqs, when, dur) {
     o.connect(g); o.start(when); o.stop(when + dur + 0.1);
   }
 }
-function omniaMusicPluck(freq, when) {
+function omniaMusicPluck(freq, when, gainLevel) {
   // Music box: a sine pluck (fast attack, long exponential decay) plus a
-  // faint second harmonic for the bell tint, through a short echo.
+  // faint second harmonic for the bell tint, through a short echo. The
+  // swell's rising run (v6.7.2) passes a louder gain for its notes.
   const g = omniaAudioCtx.createGain();
   g.gain.setValueAtTime(0, when);
-  g.gain.linearRampToValueAtTime(0.5, when + 0.005);
+  g.gain.linearRampToValueAtTime(gainLevel === undefined ? 0.5 : gainLevel, when + 0.005);
   g.gain.exponentialRampToValueAtTime(0.0001, when + 2.2);
   const o = omniaAudioCtx.createOscillator();
   o.type = 'sine'; o.frequency.value = freq;
@@ -1199,6 +1397,67 @@ function omniaMusicPluck(freq, when) {
   g.connect(omniaArpBus);
   o.start(when); o.stop(when + 2);
   o2.start(when); o2.stop(when + 2);
+}
+function omniaMusicHit(freqs, when) {
+  // The big chord hit at the top of the swell (v6.7.2): the whole Am
+  // chord at once, loud and long — the note the logo lands on. Same
+  // music-box voice as the loop, just bigger and held longer (4s decay).
+  for (const f of freqs) {
+    const g = omniaAudioCtx.createGain();
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(0.9, when + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 4);
+    const o = omniaAudioCtx.createOscillator();
+    o.type = 'sine'; o.frequency.value = f;
+    const o2 = omniaAudioCtx.createOscillator();
+    o2.type = 'sine'; o2.frequency.value = f * 2;
+    const g2 = omniaAudioCtx.createGain(); g2.gain.value = 0.12;
+    o.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(omniaArpBus);
+    o.start(when); o.stop(when + 4.2);
+    o2.start(when); o2.stop(when + 4.2);
+  }
+}
+// The legendary swell (v6.7.2): runs ONCE, on the first tap that starts
+// the music. Everything is scheduled on the audio clock from t0, so the
+// shape is the same on any device: the bus lifts 0 -> 0.40 over 3.5s
+// while a low drone climbs an octave (55 -> 110Hz) and the music box
+// runs up the A-minor scale, then the big Am chord (with the top octave)
+// hits at the peak — and the bus eases back to the quiet 0.16 loop by
+// 6s. Muting mid-swell cancels the ramp and silences the bus, same as
+// the loop; unmuting after returns to the quiet loop level.
+function omniaMusicSwell(t0) {
+  if (omniaSwellPlayed) return;
+  omniaSwellPlayed = true;
+  // If she muted before the first tap, the opening stays silent — the
+  // bus holds at 0 and unmuting later brings back the quiet loop.
+  if (omniaMusicMuted) { omniaMusicBus.gain.setValueAtTime(0, t0); return; }
+  // The bus IS the swell: quiet start, crescendo, settle.
+  omniaMusicBus.gain.setValueAtTime(0, t0);
+  omniaMusicBus.gain.linearRampToValueAtTime(OMNIA_SWELL_PEAK, t0 + OMNIA_SWELL_HIT_AT);
+  omniaMusicBus.gain.linearRampToValueAtTime(OMNIA_MUSIC_LOOP_GAIN, t0 + OMNIA_SWELL_END);
+  // The rising drone: a low sine climbing an octave under the crescendo,
+  // swelling in with it and sinking back to a whisper.
+  const drone = omniaAudioCtx.createOscillator();
+  drone.type = 'sine';
+  drone.frequency.setValueAtTime(55, t0);
+  drone.frequency.exponentialRampToValueAtTime(110, t0 + OMNIA_SWELL_HIT_AT);
+  const dg = omniaAudioCtx.createGain();
+  dg.gain.setValueAtTime(0, t0);
+  dg.gain.linearRampToValueAtTime(0.10, t0 + 3);
+  dg.gain.linearRampToValueAtTime(0.03, t0 + OMNIA_SWELL_END);
+  drone.connect(dg); dg.connect(omniaPadBus);
+  drone.start(t0); drone.stop(t0 + 7);
+  // One bright pad for the swell — the Am chord, brighter cutoff, so the
+  // whole opening lifts as the bus rises.
+  omniaMusicPad(OMNIA_MUSIC_CHORDS[0], t0, OMNIA_SWELL_END, 0.07, 1600);
+  // The rising run: A minor climbing two octaves, one note every 0.28s,
+  // cresting right as the big chord hits.
+  for (let i = 0; i < OMNIA_SWELL_ARP.length; i++) {
+    omniaMusicPluck(OMNIA_SWELL_ARP[i], t0 + 0.3 + i * 0.28, 0.65);
+  }
+  // The big chord hit at the peak — Am with the top octave ringing.
+  omniaMusicHit([220.00, 261.63, 329.63, 440.00, 880.00], t0 + OMNIA_SWELL_HIT_AT);
 }
 function omniaMusicSchedule() {
   if (!omniaAudioCtx || omniaAudioCtx.state !== 'running') return;
@@ -1256,9 +1515,11 @@ function startOmniaMusic() {
   omniaMusicBus.connect(omniaAnalyser);
   omniaMusicTimer = setInterval(omniaMusicSchedule, 200);
   omniaMusicSchedule();
-  // Fade the music in gently over 3 seconds — never a sudden start.
+  // The legendary opening (v6.7.2): the first tap swells the music up
+  // from silence — quiet mysterious start, epic crest, big chord hit —
+  // then it settles into the quiet loop. Never a sudden start.
   omniaAudioCtx.resume();
-  omniaMusicBus.gain.linearRampToValueAtTime(omniaMusicMuted ? 0 : 0.16, omniaAudioCtx.currentTime + 3);
+  omniaMusicSwell(omniaAudioCtx.currentTime);
 }
 function omniaMusicToggle() {
   const btn = document.getElementById('omnia-music-btn');
@@ -1270,7 +1531,7 @@ function omniaMusicToggle() {
   }
   if (omniaAudioCtx && omniaMusicBus) {
     omniaMusicBus.gain.cancelScheduledValues(omniaAudioCtx.currentTime);
-    omniaMusicBus.gain.setTargetAtTime(omniaMusicMuted ? 0 : 0.16, omniaAudioCtx.currentTime, 0.3);
+    omniaMusicBus.gain.setTargetAtTime(omniaMusicMuted ? 0 : OMNIA_MUSIC_LOOP_GAIN, omniaAudioCtx.currentTime, 0.3);
   }
   return omniaMusicMuted;
 }
@@ -1304,6 +1565,7 @@ window.__omniaMusicState = function () {
   return {
     started: omniaMusicStarted,
     muted: omniaMusicMuted,
+    swellPlayed: omniaSwellPlayed,
     ctxState: omniaAudioCtx ? omniaAudioCtx.state : 'none',
     busGain: omniaMusicBus ? omniaMusicBus.gain.value : null,
     // Exposed so the lab can check the loop's character: minor-key
