@@ -1,4 +1,4 @@
-// Omnia VRM Studio — script v6.8 'log in / sign up + age + kid mode':
+// Omnia VRM Studio — script v6.9 'realistic male wired in':
 // Niecee approved the visual outline (Nov 30, 22:56 ET): after the
 // 40-second logo opening comes LOG IN / SIGN UP, then (sign-up only)
 // HOW OLD ARE YOU?, then (under 18 only) KID MODE, then (sign-up
@@ -20,7 +20,7 @@
 // Everything from v6.7.5 is UNCHANGED: logo-only 40s opening, static
 // logo cover, 3-step wizard, clean 7-row studio, 6 skin tones incl.
 // Dark, legendary music swell (v6.7.2), persistent logo mark,
-// picked-card glow. Pairs with index v6.8.
+// picked-card glow. Pairs with index v6.8 (unchanged — no index change in v6.9).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -487,15 +487,16 @@ function attachCrown(vrm) {
 // A katana carried diagonally across the back, handle over the right shoulder
 // — the Slash logo is a katana slash, so this is the brand made wearable.
 // Built from three.js primitives in code, exactly like the crown: no external
-// model file. It rides EVERY model (Niecee, Ren, the realistic girl), unlike
+// model file. It rides EVERY model (Niecee, Ren, the realistic girl, the realistic male), unlike
 // the crown which is Niecee's only. Default OFF — nobody's look changes until
 // she turns it on.
 let katanaGroup = null;
 let katanaVisible = false;
 
-// Per-model fit, measured lab61/lab61b (outside-in rays, back surface at chest
+// Per-model fit, measured lab61/lab61b/lab61f (outside-in rays, back surface at chest
 // height): back surface z is Niecee -0.111 (chest bone z 0.019), Ren -0.113
-// (chest 0.023), realistic girl -0.038 (chest 0.000). `back` is the chest-local
+// (chest 0.023), realistic girl -0.038 (chest 0.000), realistic male -0.054
+// (chest -0.018). `back` is the chest-local
 // z of the katana centerline: back-surface distance + sheath radius + a small
 // gap, so the sheath rides just off the back instead of clipping into it —
 // plus 0.025 of motion margin, because lab61 found the lower sheath pressed
@@ -514,13 +515,16 @@ let katanaVisible = false;
 // dougie clip happens), like a real strapped katana — top held close, tip
 // angled away.
 // scale: katana length by height ratio (Ren 1.958/1.640 = 1.19, realistic
-// 1.590/1.640 = 0.97). tiltZ: the diagonal — positive tips the handle toward
+// 1.590/1.640 = 0.97, realistic male 1.687/1.640 = 1.03). tiltZ: the diagonal — positive tips the handle toward
 // -X, the anatomical right shoulder (chest local +X is her left, +Y up, +Z
 // forward, measured lab61). tiltX: top forward over the shoulder, tip back.
 const KATANA_FIT = {
   niecee:    { scale: 1.00, back: -0.205, y: 0.02, tiltZ: 0.66, tiltX: 0.08 },
   ren:       { scale: 1.19, back: -0.215, y: 0.02, tiltZ: 0.66, tiltX: 0.08 },
   realistic: { scale: 0.97, back: -0.115, y: 0.02, tiltZ: 0.66, tiltX: 0.08 },
+  // realistic male: chest-ray 0.037 (lab61f) + the same 0.077 margin as the
+  // girl (0.038 + 0.077 = 0.115) — his back is nearly as shallow as hers.
+  realisticMale: { scale: 1.03, back: -0.114, y: 0.02, tiltZ: 0.66, tiltX: 0.08 },
 };
 
 function buildKatana(scale) {
@@ -586,18 +590,21 @@ function attachKatana(vrm, key) {
   }
 }
 
-// ===== MODEL SWITCHER (v6.1): Niecee + Ren + the realistic girl =====
+// ===== MODEL SWITCHER (v6.9): Niecee + Ren + the realistic girl + the realistic male =====
 // Ren's file must sit next to script.js in the repo as Ren_1_tfkr.vrm (the exact
-// name Niecee exported). The realistic girl's file is realistic-girl.vrm —
-// upload it to the repo root the same way (Upload files, NEVER the pencil
-// icon, which wipes .vrm files to 2 bytes). Same Pages origin as Niecee C.vrm,
-// so no CORS issue.
+// name Niecee exported). The realistic girl's file is realistic-girl.vrm and the
+// realistic male's is realistic-male.vrm — upload them to the repo root the same
+// way (Upload files, NEVER the pencil icon, which wipes .vrm files to 2 bytes).
+// Same Pages origin as Niecee C.vrm, so no CORS issue.
 // She can rename Ren's file to Ren.vrm if she wants — but then MODELS.ren.url
 // must change to './Ren.vrm' to match.
 const MODELS = {
   niecee: { label: 'Niecee', url: './Niecee%20C.vrm' },
   ren: { label: 'Ren', url: './Ren_1_tfkr.vrm' },
-  realistic: { label: 'Realistic Girl', url: './realistic-girl.vrm' }
+  realistic: { label: 'Realistic Girl', url: './realistic-girl.vrm' },
+  // v6.9: the realistic male (Route C neon bodysuit, like the girl). He has
+  // NO name yet — Niecee picks names; the button says "Realistic Male".
+  realisticMale: { label: 'Realistic Male', url: './realistic-male.vrm' }
 };
 let activeModel = 'niecee';
 const loadedModels = {}; // key -> vrm (kept in memory so switching back is instant)
@@ -610,13 +617,17 @@ const CAMERA_HOME = {
   niecee: { camY: 1.25, targetY: 1.05 },
   ren: { camY: 1.49, targetY: 1.25 },
   // realistic girl: height ratio 1.590/1.640 = 0.970 x Niecee's (lab58)
-  realistic: { camY: 1.21, targetY: 1.02 }
+  realistic: { camY: 1.21, targetY: 1.02 },
+  // realistic male: height ratio 1.687/1.640 = 1.029 x Niecee's (lab62)
+  realisticMale: { camY: 1.29, targetY: 1.08 }
 };
 const CAMERA_FACE = {
   niecee: { cam: [0, 1.44, 0.90], target: [0, 1.42, 0] },
   ren: { cam: [0, 1.75, 1.07], target: [0, 1.73, 0] },
   // realistic girl: head height ratio 1.434/1.417 = 1.012 x Niecee's (lab58)
-  realistic: { cam: [0, 1.46, 0.91], target: [0, 1.44, 0] }
+  realistic: { cam: [0, 1.46, 0.91], target: [0, 1.44, 0] },
+  // realistic male: head height ratio 1.520/1.417 = 1.073 x Niecee's (lab62)
+  realisticMale: { cam: [0, 1.55, 0.97], target: [0, 1.52, 0] }
 };
 
 function setModelStatus(msg) {
@@ -638,7 +649,7 @@ function setModelStatus(msg) {
   }
 }
 
-const MODEL_BUTTON_LABELS = { niecee: '💗 Niecee', ren: '🖤 Ren', realistic: '💜 Realistic' };
+const MODEL_BUTTON_LABELS = { niecee: '💗 Niecee', ren: '🖤 Ren', realistic: '💜 Realistic', realisticMale: '💙 Realistic Male' };
 function updateModelButtons() {
   document.querySelectorAll('.model-btn').forEach(b => {
     const k = b.dataset.model;
@@ -659,13 +670,22 @@ function activateModel(key, vrm) {
   vrm.scene.rotation.y = modelFlipped ? Math.PI : 0;
   vrm.scene.position.set(0, 0, 0);
   scene.add(vrm.scene);
+  // v6.9 SPRING-INIT FIX (three-vrm 2.1.0, VRM 1.0 — see AGENTS.md): the spring
+  // manager's setInitState() runs at load, before the scene's matrixWorld is
+  // ever computed, so spring tails init at the wrong world position and the
+  // first vrm.update() flips them 180° (lab69: 22 of Niecee's 53 spring joints
+  // flipped without this line; max 1.8° of settling with it). One
+  // updateMatrixWorld here, before any vrm.update(), keeps them down. Runs
+  // for every model that lands on stage — Niecee's twin-tails need it, and
+  // the cartoon girl's pigtails will too.
+  vrm.scene.updateMatrixWorld(true);
   activeModel = key;
   const home = CAMERA_HOME[key];
   camera.position.set(0, home.camY, 2.35);
   controls.target.set(0, home.targetY, 0);
   controls.update();
-  // The gold crown is Niecee's only — it never attaches to Ren or the
-  // realistic girl. On either of them the existing crown is taken off the
+  // The gold crown is Niecee's only — it never attaches to Ren or either
+  // realistic model. On any of them the existing crown is taken off the
   // stage; switching back rebuilds it on her.
   if (key === 'niecee') attachCrown(vrm);
   else if (crownGroup && crownGroup.parent) crownGroup.parent.remove(crownGroup);
@@ -823,7 +843,7 @@ const OMNIA_LOGO_MARK_SVG = '<svg viewBox="0 0 360 340" aria-label="Omnia logo">
 
 const WIZARD_MODELS = {
   female: { anime: 'niecee', realistic: 'realistic', '2d': null },
-  male: { anime: 'ren', realistic: null, '2d': null },
+  male: { anime: 'ren', realistic: 'realisticMale', '2d': null },
   nonbinary: { anime: null, realistic: null, '2d': null }
 };
 const WIZARD_STYLES = [
@@ -917,7 +937,7 @@ setTimeout(() => { openCreator(); }, introDurationMs());
 // and N00_000_00_Body_00_SKIN (measured on the real files, lab inspect).
 // The "(Outline)" copies of those materials are NOT tinted — the dark
 // outline stays dark while the skin deepens.
-// The realistic girl (MakeHuman): one skin material, literally named "body"
+// The realistic models (MakeHuman): one skin material, literally named "body"
 // — the suit is a separate mesh/material, so only skin is tinted.
 function isSkinMaterial(m) {
   const n = (m.name || '').toLowerCase();
@@ -1869,7 +1889,7 @@ window.setStance = (stance, btn) => {
 };
 
 window.toggleCrown = () => {
-  // v6.0/v6.1: the crown is Niecee's only — on Ren or the realistic girl the
+  // v6.0/v6.1: the crown is Niecee's only — on Ren or either realistic model the
   // button is dimmed and this is a no-op.
   if (activeModel !== 'niecee') return;
   crownVisible = !crownVisible;
