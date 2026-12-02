@@ -1,23 +1,26 @@
-// Omnia VRM Studio — script v6.7.5 'logo-only opening, 3-step wizard, clean studio':
-// Niecee's corrections from her live video (Nov 30, 22:01 ET) + the
-// opening correction (22:06 ET). (1) The wizard is back to THREE steps
-// — step 4 ("Your signature") is GONE; gesture + expression picks live
-// in the studio's Hand Gestures / Face tabs, like Poses, Stances,
-// Moves, Stage and FX. (2) The final studio page shows ONLY the 7
-// dropdown rows — the model switcher, the katana toggle and the
-// "Create your avatar" button are GONE from the sidebar (model is
-// picked in step 2, katana in step 3's wardrobe; there is now NO way
-// back to the creator from the studio — the wizard opens at startup
-// only). The "Hands" row is renamed "Hand Gestures". (3) The opening
-// flash is fixed: a STATIC logo cover lives in index.html from the
-// very first paint, and script.js adopts it instead of building a
-// second splash. (4) The opening is LOGO-ONLY: the 40-second avatar
-// showcase is REMOVED — the logo stays up until 40s from page open or
-// a tap (it does NOT fade early when the model loads), then Choose
-// Gender opens; the avatar first shows on the style page, after a
-// gender pick. The 6 skin tones incl. Dark, the legendary music swell
-// (v6.7.2), the persistent logo mark, the picked-card glow and
-// everything else in v6.7.4 is UNCHANGED. Pairs with index v6.7.5.
+// Omnia VRM Studio — script v6.8 'log in / sign up + age + kid mode':
+// Niecee approved the visual outline (Nov 30, 22:56 ET): after the
+// 40-second logo opening comes LOG IN / SIGN UP, then (sign-up only)
+// HOW OLD ARE YOU?, then (under 18 only) KID MODE, then (sign-up
+// only) USERNAME + LOCATION, then Create your avatar (the 3-step
+// wizard). Log-in SKIPS the age screen — the age is already known
+// from the account. The wizard NO LONGER auto-opens after the splash:
+// openCreator opens the AUTH screen instead, and the wizard opens
+// only when the auth flow completes. FRONT-END ONLY: no network
+// calls, no real account storage, no password checking — the fields
+// collect the info and the flow proceeds. Real accounts (a login that
+// actually saves) need the Stage 3 backend. No Parent Portal yet (it
+// comes after the screens) and no social / livestream parts — the
+// social part is NOT yet. Kid mode (her rule, Nov 30, 22:47 ET):
+// younger kids CANNOT use the social or livestream part — just the
+// avatar and the gaming part. The studio has no social or livestream
+// parts to lock yet, so the lock is recorded in the flow state
+// (kidMode) and shown on the Kid Mode screen; when those parts are
+// built (Stages 3-4), kid mode keeps younger kids out of them.
+// Everything from v6.7.5 is UNCHANGED: logo-only 40s opening, static
+// logo cover, 3-step wizard, clean 7-row studio, 6 skin tones incl.
+// Dark, legendary music swell (v6.7.2), persistent logo mark,
+// picked-card glow. Pairs with index v6.8.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -726,7 +729,7 @@ window.switchModel = (key) => { loadModel(key); };
 // setModelStatus guards it, and the load status still shows in the
 // splash while it is up.
 
-// ===== CREATE YOUR AVATAR WIZARD (v6.7.5) =====
+// ===== CREATE YOUR AVATAR WIZARD (v6.8) =====
 // Niecee's 40-second opening (Nov 30, corrected 22:06 ET): the opening
 // shows ONLY THE LOGO, then Choose Gender, then the avatar shows after
 // picking the gender. The 40-second AVATAR SHOWCASE is REMOVED — no
@@ -734,7 +737,8 @@ window.switchModel = (key) => { loadModel(key); };
 // full-screen stage. The logo (the static cover in index.html, then the
 // JS splash) stays up until 40 seconds from page open, OR the user
 // taps — it does NOT fade early when the model loads. Tap anywhere
-// skips straight to Choose Gender. If the model has NOT loaded by 40s,
+// skips straight to the LOG IN / SIGN UP screen (v6.8); the wizard
+// opens only when the auth flow completes. If the model has NOT loaded by 40s,
 // Choose Gender opens anyway (page 1 is full-screen and needs no
 // avatar); the model keeps loading behind it and shows on page 2 as
 // usual. Once the creator (or the studio) is open, the opening never
@@ -760,6 +764,24 @@ window.switchModel = (key) => { loadModel(key); };
 // shown when you tap it: the arrow stays disabled and no wrong model
 // ever loads. Hairstyle / eyes / lips / eyebrows / ears / nose are
 // "coming next", never dead buttons.
+// v6.8 (Niecee approved the visual outline, Nov 30, 22:56 ET): after
+// the 40-second logo opening comes LOG IN / SIGN UP, then (sign-up
+// only) HOW OLD ARE YOU?, then (under 18 only) KID MODE, then
+// (sign-up only) USERNAME + LOCATION, then Create your avatar (the
+// 3-step wizard, unchanged). Log-in SKIPS the age screen — the age is
+// already known from the account. The wizard NO LONGER auto-opens
+// after the splash: openCreator opens the AUTH screen instead, and
+// the wizard opens only when the auth flow completes. FRONT-END ONLY:
+// no network calls, no real account storage, no password checking —
+// the fields collect the info and the flow proceeds. Real accounts (a
+// login that actually saves) need the Stage 3 backend. No Parent
+// Portal yet (it comes after the screens) and no social / livestream
+// parts — the social part is NOT yet. Kid mode (her rule, Nov 30,
+// 22:47 ET): younger kids CANNOT use the social or livestream part —
+// just the avatar and the gaming part. The studio has no social or
+// livestream parts to lock yet, so the lock is recorded in the flow
+// state (kidMode) and shown on the Kid Mode screen; when those parts
+// are built (Stages 3-4), kid mode keeps younger kids out of them.
 
 // (v6.7, second pass) Page 1's heading is just "Choose gender" — plain,
 // nothing extra. And the Omnia logo stays on screen after the splash
@@ -835,7 +857,7 @@ const WIZARD_ACCESSORY_NEXT = ['Headphones', 'Sunglasses', 'Chain'];
 
 let wizardGender = null, wizardStyle = null;
 let wizardSkin = 'original', wizardHeight = 1.0;
-let wizardPage = 1, wizardAutoOpened = false, wizardIsOpen = false;
+let wizardPage = 1, wizardIsOpen = false;
 
 // --- the 40-second logo-only opening (v6.7.5) ---
 // The clock starts at PAGE OPEN — this block evaluates at module load,
@@ -868,23 +890,26 @@ function introRemainingMs() {
   return Math.max(0, introDurationMs() - (Date.now() - INTRO_T0));
 }
 // Open the creator: dismiss the splash (if it is still up) and open
-// Choose Gender. Fires once — from the 40s deadline, or from a tap on
-// the splash (the splash's click handler calls this, not dismissSplash
-// alone). The opening never replays: reopening the wizard calls
+// the LOG IN / SIGN UP screen (v6.8). Fires once — from the 40s
+// deadline, or from a tap on the splash (the splash's click handler
+// calls this, not dismissSplash alone). The wizard opens only when
+// the auth flow completes (log-in, or sign-up through age / kid mode /
+// username + location) — never from here. The opening never replays:
+// the auth screen opens once here; reopening the wizard calls
 // openWizard() directly and never comes back here.
 function openCreator() {
   if (openingDone) return;
   openingDone = true;
   if (!splashDismissed) dismissSplash();
-  if (!wizardAutoOpened) { wizardAutoOpened = true; openWizard(); }
+  if (!authAutoOpened) { authAutoOpened = true; openAuth(); }
 }
 // The 40s deadline from page open. Fires once, whatever the model is
-// doing — if the model has NOT loaded by 40s, Choose Gender opens
-// anyway (page 1 is full-screen and needs no avatar). The splash is
+// doing — if the model has NOT loaded by 40s, the auth screen opens
+// anyway (it is full-screen and needs no avatar). The splash is
 // dismissed too, so the page is actually visible — the load status /
 // error still shows in the sidebar status line (setModelStatus writes
-// there too). The model keeps loading behind the wizard and shows on
-// page 2.
+// there too). The model keeps loading behind the auth screen and shows
+// on the wizard's style page.
 setTimeout(() => { openCreator(); }, introDurationMs());
 
 // --- skin tone: which materials are skin? ---
@@ -932,7 +957,9 @@ function applyWizardLook(vrm) {
 // v6.7.5: the old maybe-open helper is GONE — the model landing on
 // stage no longer opens anything. The creator opens from the 40s
 // deadline or a tap on the splash (openCreator, above), never from
-// activateModel.
+// activateModel. v6.8: openCreator opens the AUTH screen; the wizard
+// opens only when the auth flow completes (authLogin /
+// authProfileContinue, below).
 function openWizard() {
   const w = document.getElementById('omnia-wizard');
   if (!w) return;
@@ -1144,6 +1171,113 @@ function wizardToggleKatana() {
   syncWizardKatana();
 }
 
+
+// --- log in / sign up + age + kid mode (v6.8) ---
+// Niecee approved the visual outline (Nov 30, 22:56 ET): after the
+// 40-second logo opening comes LOG IN / SIGN UP, then (sign-up only)
+// HOW OLD ARE YOU?, then (under 18 only) KID MODE, then (sign-up
+// only) USERNAME + LOCATION, then Create your avatar (the 3-step
+// wizard). Log-in skips the age screen — the age is already known
+// from the account. The wizard NO LONGER auto-opens after the splash;
+// it opens only when the auth flow completes. FRONT-END ONLY: no
+// network calls, no real account storage, no password checking — the
+// fields collect the info and the flow proceeds. Real accounts (a
+// login that actually saves) need the Stage 3 backend. The Parent
+// Portal comes after the screens; the social part is NOT yet. Kid
+// mode (Niecee's rule, Nov 30, 22:47 ET): younger kids CANNOT use
+// the social or livestream part — just the avatar and the gaming
+// part. The studio has no social or livestream parts to lock yet, so
+// the lock is recorded in the flow state (kidMode) and shown on the
+// Kid Mode screen; when those parts are built (Stages 3-4), kid mode
+// keeps younger kids out of them.
+let authMode = null;      // 'login' | 'signup'
+let authAgeBand = null;   // '7-9' | '10-12' | '13-17' | '18+'
+let authKidMode = false;
+let authEmailOrPhone = '', authPassword = '';
+let authUsername = '', authLocation = '';
+let authDone = false, authIsOpen = false, authAutoOpened = false;
+let authPage = 'login';   // 'login' | 'age' | 'kid' | 'profile'
+
+function openAuth() {
+  const a = document.getElementById('omnia-auth');
+  if (!a) return;
+  authIsOpen = true;
+  // Full-screen, no avatar — same stage-hiding rule as the wizard's
+  // page 1 (visibility, not display — the renderer measures
+  // stageWrap.clientWidth/Height).
+  document.body.classList.add('auth-open');
+  a.classList.remove('hidden');
+  authGo('login');
+}
+function closeAuth() {
+  const a = document.getElementById('omnia-auth');
+  if (!a) return;
+  authIsOpen = false;
+  document.body.classList.remove('auth-open');
+  a.classList.add('hidden');
+}
+function authGo(page) {
+  authPage = page;
+  document.querySelectorAll('.auth-page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('auth-page-' + page);
+  if (el) el.classList.add('active');
+  if (page === 'age') {
+    document.querySelectorAll('#auth-page-age .wiz-card').forEach(c => {
+      c.classList.toggle('picked', c.dataset.age === authAgeBand);
+    });
+  }
+}
+// Read the fields into the flow state. Called on every advance —
+// nothing is checked, nothing is sent anywhere (front-end only).
+function authReadFields() {
+  const e = document.getElementById('auth-email');
+  if (e) authEmailOrPhone = e.value;
+  const p = document.getElementById('auth-password');
+  if (p) authPassword = p.value;
+  const u = document.getElementById('auth-username');
+  if (u) authUsername = u.value;
+  const l = document.getElementById('auth-location');
+  if (l) authLocation = l.value;
+}
+function authLogin() {
+  authReadFields();
+  authMode = 'login';
+  // Log-in skips the age screen — the age is already known from the
+  // account, so there is nothing to ask.
+  authKidMode = false;
+  authDone = true;
+  closeAuth();
+  openWizard();
+}
+function authSignup() {
+  authReadFields();
+  authMode = 'signup';
+  authGo('age');
+}
+function authPickAge(band, btn) {
+  authAgeBand = band;
+  authKidMode = (band !== '18+');
+  document.querySelectorAll('#auth-page-age .wiz-card').forEach(c => c.classList.toggle('picked', c === btn));
+  // Under 18 sees the Kid Mode screen first; 18+ goes straight to
+  // the username + location screen.
+  if (authKidMode) authGo('kid');
+  else authGo('profile');
+}
+function authKidContinue() {
+  authGo('profile');
+}
+function authProfileBack() {
+  // Back from the profile screen returns to the Kid Mode screen for
+  // under-18s, or to the age screen for 18+.
+  authGo(authKidMode ? 'kid' : 'age');
+}
+function authProfileContinue() {
+  authReadFields();
+  authDone = true;
+  closeAuth();
+  openWizard();
+}
+
 // --- build the wizard DOM (runs at module load, after the sidebar exists) ---
 (function injectWizard() {
   const el = document.createElement('div');
@@ -1215,7 +1349,59 @@ function wizardToggleKatana() {
   document.body.appendChild(mark);
   // v6.7.5: the intro hint is GONE — no avatar showcase, so there is
   // nothing to "continue" from. The splash's own "Tap anywhere to
-  // enter" line is the tap target now (it opens Choose Gender).
+  // enter" line is the tap target now (it opens the log-in screen).
+  // v6.8: the log-in / sign-up + age + kid-mode flow. Same full-screen
+  // opaque overlay family as the wizard, its own panel — it opens from
+  // the 40s deadline / a splash tap (openCreator) and hands the wizard
+  // over only when the flow completes. Front-end only: the fields
+  // collect the info, nothing is sent or checked.
+  const auth = document.createElement('div');
+  auth.id = 'omnia-auth';
+  auth.className = 'hidden';
+  auth.innerHTML =
+    '<div class="auth-panel">' +
+    '<div class="auth-page active" id="auth-page-login">' +
+      '<div class="wiz-title">Welcome back</div>' +
+      '<input class="auth-field" id="auth-email" type="text" placeholder="Email or phone" autocomplete="off" aria-label="Email or phone">' +
+      '<input class="auth-field" id="auth-password" type="password" placeholder="Password" aria-label="Password">' +
+      '<div class="auth-btns">' +
+        '<button class="auth-btn primary" onclick="authLogin()">Log in</button>' +
+        '<button class="auth-btn outline" onclick="authSignup()">Sign up</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="auth-page" id="auth-page-age">' +
+      '<button class="wiz-back" onclick="authGo(\'login\')">← Back</button>' +
+      '<div class="wiz-title">How old are you?</div>' +
+      '<div class="wiz-sub">Select the age group to continue</div>' +
+      '<div class="auth-age-grid">' +
+        '<button class="wiz-card" data-age="7-9" onclick="authPickAge(\'7-9\', this)"><span class="nm">7–9</span></button>' +
+        '<button class="wiz-card" data-age="10-12" onclick="authPickAge(\'10-12\', this)"><span class="nm">10–12</span></button>' +
+        '<button class="wiz-card" data-age="13-17" onclick="authPickAge(\'13-17\', this)"><span class="nm">13–17</span></button>' +
+        '<button class="wiz-card" data-age="18+" onclick="authPickAge(\'18+\', this)"><span class="nm">18+</span></button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="auth-page" id="auth-page-kid">' +
+      '<button class="wiz-back" onclick="authGo(\'age\')">← Back</button>' +
+      '<div class="wiz-title">Kid Mode</div>' +
+      '<div class="auth-rules">' +
+        '<div class="auth-rule ok">✅ Avatar</div>' +
+        '<div class="auth-rule ok">✅ Games</div>' +
+        '<div class="auth-rule locked">🔒 Social — locked</div>' +
+        '<div class="auth-rule locked">🔒 Livestream — locked</div>' +
+      '</div>' +
+      '<div class="wiz-sub">Parental guideline — parents see everything in the Parent Portal</div>' +
+      '<button class="auth-btn primary" onclick="authKidContinue()">Continue</button>' +
+    '</div>' +
+    '<div class="auth-page" id="auth-page-profile">' +
+      '<button class="wiz-back" onclick="authProfileBack()">← Back</button>' +
+      '<div class="wiz-title">Your username</div>' +
+      '<div class="wiz-sub">Pick a username and tell us where you are</div>' +
+      '<input class="auth-field" id="auth-username" type="text" placeholder="Username" autocomplete="off" aria-label="Username">' +
+      '<input class="auth-field" id="auth-location" type="text" placeholder="Location" autocomplete="off" aria-label="Location">' +
+      '<button class="auth-btn primary" onclick="authProfileContinue()">Continue</button>' +
+    '</div>' +
+    '</div>';
+  document.body.appendChild(auth);
 })();
 
 window.openWizard = openWizard;
@@ -1228,6 +1414,15 @@ window.wizardPickStyle = wizardPickStyle;
 window.wizardPickSkin = wizardPickSkin;
 window.wizardSetHeight = wizardSetHeight;
 window.wizardToggleKatana = wizardToggleKatana;
+window.openAuth = openAuth;
+window.closeAuth = closeAuth;
+window.authGo = authGo;
+window.authLogin = authLogin;
+window.authSignup = authSignup;
+window.authPickAge = authPickAge;
+window.authKidContinue = authKidContinue;
+window.authProfileBack = authProfileBack;
+window.authProfileContinue = authProfileContinue;
 
 // v6.7.5 lab probe: the logo-only opening's state and clock, so the
 // lab can check the splash is still up until 40s / a tap, and that
@@ -1259,6 +1454,16 @@ window.__omniaWizardState = () => {
     katanaAttached: !!(katanaGroup && katanaGroup.parent)
   };
 };
+
+// v6.8 lab probe: the auth flow's state, so the lab can check the
+// flow without guessing from pixels. The password is NEVER reported.
+window.__omniaAuthState = () => ({
+  isOpen: authIsOpen, page: authPage, done: authDone,
+  mode: authMode, ageBand: authAgeBand, kidMode: authKidMode,
+  emailOrPhone: authEmailOrPhone, username: authUsername, location: authLocation,
+  wizardOpen: wizardIsOpen, wizardPage: wizardPage,
+  splashUp: !splashDismissed, openingDone: openingDone
+});
 
 // ===== BACKGROUND MUSIC — THE ICEBREAKER (v6.7, legendary swell v6.7.2) =====
 // Niecee calls the creator opening "the icebreaker" and wants background
