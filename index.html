@@ -1,4 +1,4 @@
-<!-- Omnia VRM Studio — index v6.7.5 'logo-only opening, 3-step wizard, clean studio': v6.7.4's 7 dropdown accordion rows and phone layout are UNCHANGED — but the sidebar is CLEAN now: the "Create your avatar" reopen button is GONE (the wizard opens at startup only) and the "Hands" row is renamed "Hand Gestures". New: the STATIC logo cover (first child of body — logo + OMNIA + dot ring from the very first paint, with a 120s failsafe fade) and its head CSS. The intro-showcase CSS is GONE (logo-only opening). The Dark skin tone needs no new rules (swatches render from the list). No button, handler or model code changed — only the wizard styles + the static cover. Pairs with script v6.7.5. -->
+<!-- Omnia VRM Studio — index v6.8 'log in / sign up + age + kid mode': v6.7.5's 7 dropdown accordion rows, clean sidebar, static logo cover and phone layout are UNCHANGED. New: the auth overlay styles (log in / sign up, age bands, Kid Mode locks, username + location) — the auth screens are injected by script.js, same full-screen opaque family as the wizard. No button, handler or model code changed — only the auth styles. Pairs with script v6.8. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -185,6 +185,43 @@
        so there is no intro CSS here at all. The logo splash (opaque,
        full-screen) covers the studio until 40s from page open or a
        tap; no full-screen stage rules, no hint, nothing to style. */
+
+    /* ---------- LOG IN / SIGN UP + AGE + KID MODE (v6.8) ---------- */
+    /* Niecee approved the visual outline (Nov 30, 22:56 ET): after the
+       40-second logo opening comes log in / sign up, then (sign-up
+       only) how old are you, then (under 18 only) Kid Mode, then
+       (sign-up only) username + location, then Create your avatar.
+       Log-in skips the age screen. The auth overlay is the same
+       full-screen opaque family as the wizard — it hides the stage
+       the same way (visibility, not display — the renderer sizes
+       itself from stageWrap.clientWidth/Height). Front-end only: the
+       fields collect the info, nothing is sent or checked; real
+       accounts need the Stage 3 backend. Kid mode (her rule): younger
+       kids get the avatar + games only — social and livestream are
+       locked, parents see everything in the Parent Portal (which
+       comes after the screens). */
+    #omnia-auth { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; background: #0b0e16; pointer-events: auto; }
+    #omnia-auth.hidden { display: none; }
+    body.auth-open #stage-wrap { visibility: hidden; }
+    .auth-panel { width: min(520px, 94vw); max-height: 94vh; padding: 28px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box; }
+    .auth-page { display: none; flex-direction: column; gap: 18px; }
+    .auth-page.active { display: flex; }
+    .auth-field { width: 100%; background: #1a1f2e; color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 14px 16px; font-size: 16px; outline: none; box-sizing: border-box; font-family: inherit; }
+    .auth-field:focus { border-color: #FF2E88; box-shadow: 0 0 0 1px #FF2E88; }
+    .auth-field::placeholder { color: #8b93b0; }
+    .auth-btns { display: flex; gap: 12px; }
+    .auth-btn { flex: 1; padding: 14px 12px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .auth-btn.primary { background: #FF2E88; color: #fff; border: none; box-shadow: 0 0 18px rgba(255,46,136,.6); animation: wizGlow 1.6s ease-in-out infinite; }
+    .auth-btn.outline { background: transparent; color: #FF2E88; border: 1px solid #FF2E88; }
+    .auth-age-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .auth-rules { display: flex; flex-direction: column; gap: 12px; }
+    .auth-rule { font-size: 19px; font-weight: 700; color: #d8deef; }
+    .auth-rule.ok { color: #4ade80; }
+    .auth-rule.locked { color: #f87171; }
+    @media (max-width: 640px) {
+      .auth-panel { width: 100vw; max-height: none; height: 100%; padding: 56px 20px 40px; justify-content: center; }
+      .auth-btns { flex-direction: column; }
+    }
     /* ---------- PHONE LAYOUT (v6.6) ---------- */
     /* The studio was desktop-only: on a phone the 480px sidebar overflowed
        off-screen and the stage was squeezed away, so the wizard's bottom
