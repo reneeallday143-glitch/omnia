@@ -1886,7 +1886,6 @@ window.setHand = (gesture, btn) => {
   // in seconds), so they are decoupled: only crossedArms still plays its clip.
   // Tapping a sign also clears any active stance, so the avatar STANDS STILL
   // while holding the sign instead of grooving underneath it.
-  const SIGN_POSES = ['kheart', 'peace', 'shaka', 'rock', 'bird', 'rebel2', 'omniaSign'];
   const mocapFor = { crossedArms: 'folded' };
   // Hand gestures and attitude poses own the body pose layer. Clear any prior
   // stance/move so two independent arm/body recipes cannot write the same bones.
@@ -2483,7 +2482,7 @@ function applyPoseAndExpressions(dt, t) {
     // While a captured clip is active, its body tracks are the sole owner of
     // those bones. The procedural hand/finger targets remain active because
     // finger bones are intentionally not part of MOCAP_BONES.
-    if (mocapClip && mocapTargetWeight > 0 && MOCAP_BONE_SET.has(formattedName)) continue;
+    if (mocapClip && mocapWeight > 0.01 && MOCAP_BONE_SET.has(formattedName)) continue;
     const bone = currentVrm.humanoid.getNormalizedBoneNode(formattedName) || currentVrm.humanoid.getNormalizedBoneNode(boneName);
 
     if (!bone) continue;
