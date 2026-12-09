@@ -658,6 +658,23 @@ function updateModelButtons() {
   });
 }
 
+function reportAvatarRig(key, vrm) {
+  const bodyBones = MOCAP_BONES;
+  const fingerBones = [];
+  for (const side of ['left', 'right']) {
+    fingerBones.push(`${side}ThumbMetacarpal`, `${side}ThumbProximal`, `${side}ThumbDistal`);
+    for (const finger of ['Index', 'Middle', 'Ring', 'Little']) {
+      fingerBones.push(`${side}${finger}Proximal`, `${side}${finger}Intermediate`, `${side}${finger}Distal`);
+    }
+  }
+  const missingBodyBones = bodyBones.filter(name => !vrm.humanoid.getNormalizedBoneNode(name));
+  const missingFingerBones = fingerBones.filter(name => !vrm.humanoid.getNormalizedBoneNode(name));
+  const report = { model: key, missingBodyBones, missingFingerBones, bodyBoneCount: bodyBones.length - missingBodyBones.length, fingerBoneCount: fingerBones.length - missingFingerBones.length };
+  window.__omniaRigDiagnostics = report;
+  if (missingBodyBones.length || missingFingerBones.length) console.warn('[OMNIA] Avatar rig has missing humanoid bones:', report);
+  else console.info('[OMNIA] Avatar rig check passed:', report);
+}
+
 function activateModel(key, vrm) {
   // Stop every trace of motion state from the previous model so nothing bleeds
   // across: a clip mid-play holds a snapshot of the OLD model's bones, and
@@ -670,6 +687,7 @@ function activateModel(key, vrm) {
   vrm.scene.rotation.y = modelFlipped ? Math.PI : 0;
   vrm.scene.position.set(0, 0, 0);
   scene.add(vrm.scene);
+  reportAvatarRig(key, vrm);
   // v6.9 SPRING-INIT FIX (three-vrm 2.1.0, VRM 1.0 — see AGENTS.md): the spring
   // manager's setInitState() runs at load, before the scene's matrixWorld is
   // ever computed, so spring tails init at the wrong world position and the
@@ -1776,6 +1794,7 @@ function activateBtn(btn) {
 // ===== REAL MOTION v5.0: clips captured from Niecee's own filmed moves =====
 // Her real body movement drives the body bones; finger shapes stay code-driven on top.
 const MOCAP_BONES = ['hips', 'spine', 'chest', 'neck', 'head', 'leftUpperArm', 'leftLowerArm', 'leftHand', 'rightUpperArm', 'rightLowerArm', 'rightHand', 'leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'rightUpperLeg', 'rightLowerLeg', 'rightFoot'];
+const MOCAP_BONE_SET = new Set(MOCAP_BONES);
 let mocapClip = null, mocapClipName = '', mocapTime = 0, mocapWeight = 0, mocapTargetWeight = 0, mocapRestHip = null, mocapFrom = null, mocapFade = 1;
 // v6.0: every mocap clip was captured from NIecee, so its hip track is HER metres.
 // HER_REST_HIP is her hips bone at rest, measured on her real model (lab55).
@@ -1830,7 +1849,7 @@ function applyMocap(dt) {
   for (const bn of MOCAP_BONES) {
     const bone = currentVrm.humanoid.getNormalizedBoneNode(bn);
     if (!bone) continue;
-    const ampW = Math.min(1.35, mocapWeight * 1.22); // EXCITEMENT: overshoot the source swing by 22%
+    const ampW = THREE.MathUtils.clamp(mocapWeight, 0, 1); // Never extrapolate past the recorded rotation.
     if (mocapFrom && mocapFrom.q[bn]) { _mqTmp.copy(mocapFrom.q[bn]).slerp(_mocapQ[bn], fadeK); bone.quaternion.copy(_mocapSnap[bn]).slerp(_mqTmp, ampW); }
     else bone.quaternion.copy(_mocapSnap[bn]).slerp(_mocapQ[bn], ampW);
   }
@@ -1869,11 +1888,11 @@ window.setHand = (gesture, btn) => {
   // while holding the sign instead of grooving underneath it.
   const SIGN_POSES = ['kheart', 'peace', 'shaka', 'rock', 'bird', 'rebel2', 'omniaSign'];
   const mocapFor = { crossedArms: 'folded' };
+  // Hand gestures and attitude poses own the body pose layer. Clear any prior
+  // stance/move so two independent arm/body recipes cannot write the same bones.
+  currentStance = 'none';
   if (mocapFor[gesture]) mocapPlay(mocapFor[gesture]); else mocapStop();
-  if (SIGN_POSES.includes(gesture)) {
-    currentStance = 'none';
-    document.querySelectorAll('#stance-grid .pose-btn:not(#crown-toggle), #action-grid .pose-btn').forEach(b => b.classList.remove('active'));
-  }
+  document.querySelectorAll('#stance-grid .pose-btn:not(#crown-toggle), #action-grid .pose-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('#hand-grid .pose-btn, #attitude-grid .pose-btn, #action-grid .pose-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
 };
@@ -1882,8 +1901,12 @@ window.setExpr = (expr, btn) => { currentExpr = expr; activateBtn(btn); };
 
 window.setStance = (stance, btn) => {
   const stanceMocap = { dance: 'dance', dj: 'dj', stargazer: 'stargazer', airguitar: 'airguitar', arcade: 'arcade', dab: 'dab', carlton: 'carlton', dougie: 'dougie', bboy: 'bboy', chickennoodle: 'chickennoodle' };
+  // Stances and moves own the body pose layer. Reset the previous hand/attitude
+  // pose so its arm targets cannot fight the selected movement.
+  currentHand = 'relaxed';
   if (stanceMocap[stance]) { mocapPlay(stanceMocap[stance]); currentStance = 'none'; }
   else { mocapStop(); currentStance = stance; }
+  document.querySelectorAll('#hand-grid .pose-btn, #attitude-grid .pose-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('#stance-grid .pose-btn:not(#crown-toggle), #action-grid .pose-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
 };
@@ -2457,6 +2480,10 @@ function applyPoseAndExpressions(dt, t) {
 
   for (const [boneName, rot] of Object.entries(targetRot)) {
     const formattedName = boneName.charAt(0).toLowerCase() + boneName.slice(1);
+    // While a captured clip is active, its body tracks are the sole owner of
+    // those bones. The procedural hand/finger targets remain active because
+    // finger bones are intentionally not part of MOCAP_BONES.
+    if (mocapClip && mocapTargetWeight > 0 && MOCAP_BONE_SET.has(formattedName)) continue;
     const bone = currentVrm.humanoid.getNormalizedBoneNode(formattedName) || currentVrm.humanoid.getNormalizedBoneNode(boneName);
 
     if (!bone) continue;
