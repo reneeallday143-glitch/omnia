@@ -1,3 +1,15 @@
+// Omnia VRM Studio — script v8.15 'no old-screen flash':
+// Base v8.14 (Choose Avatar Style first, LIVE Dec 13).
+// Dec 13, 2026: Niecee reported old screen appears ~3s then new
+// appears — problem. Cause: index v6.8 static old splash (slash SVG,
+// spinner, 'Tap anywhere to enter') paints before module script
+// downloads/parses, then welcome replaces it. Fix pairs with index
+// v6.9: first paint is matte-black welcome skeleton (emblem, OMNIA,
+// slogan, button placeholders) held until script wires real SIGN IN /
+// JOIN OMNIA buttons. No old wizard/studio flash, no 40s auto-advance.
+// Paste script-code-v8.15.txt into script.js AND index-code-v6.9.txt
+// into index.html (index change essential — script alone cannot
+// affect pre-script paint).
 // Omnia VRM Studio — script v8.14 'Choose Avatar Style first':
 // Base v8.13 (Nonbinary character is valid, held).
 // Dec 13, 2026: creation flow is now Step 1 Choose Avatar Style —
