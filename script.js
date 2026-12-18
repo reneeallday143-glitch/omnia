@@ -1,4 +1,117 @@
-// Omnia VRM Studio — script v8.15 'no old-screen flash':
+// Omnia VRM Studio — script v8.25 'Hand Heart thumb pads together':
+// Base v8.24. Niecee: "just make sure the thumb part is
+// together" — in v8.24 the thumb tips still showed a visible
+// gap at the bottom point. Thumb joints retuned only (lab
+// hh-v825a/b, 20 candidates, contact sheets + thumb-zoom sheets
+// vs her Heart.jpg viewed; chosen v825b5-metaz72proy46):
+// ThumbMetacarpal z -0.55 -> -0.72 swings both thumbs further
+// inward/down and ThumbProximal y -0.50 -> -0.46 lays the pads
+// against each other, so the thumb pads visibly touch together
+// at the bottom point with no gap. C-shape kept: wrists apart
+// same height, two joints of each finger bend to curve, index
+// fingertips/nails touch at the top, clear heart opening.
+// Korean Heart remains removed; stage fix + Signature Sound
+// carried. HELD until her verdict — her eyes decide.
+// Omnia VRM Studio — script v8.24 'Hand Heart C-shape method':
+// Base v8.23. Niecee verdict on v8.23: not a heart to her eyes;
+// she asked to look online for how the gesture is made. Rebuilt
+// with the C-shape method + her instruction (lab hh-v824a..d, 48
+// candidates, contact sheets vs her Heart.jpg viewed; chosen
+// v824d8-fy40): both hands form a C, wrists apart at the same
+// height, hands brought together, two joints of each finger bend
+// to curve, index fingertips/nails touch at the top, thumbs point
+// down with pads together at the bottom point, clear heart
+// opening. Measured in lab: index tips 0.008 m, thumb tips
+// 0.000 m, wrists +-0.093 m same height. Korean Heart remains
+// removed; stage fix + Signature Sound carried.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.23 'Hand Heart dorsal side hands':
+// Base v8.22. Niecee verdict on v8.22: still not right. Rebuilt
+// strict side-by-side vs her Heart.jpg (lab hh-v823a..i, 84
+// candidates, contact sheets with the reference viewed; chosen
+// v823i8-metaz-40): backs of the hands angled to the viewer
+// (palms turned inward, palmNormal x -0.84 / z 0.53 — not flat
+// palms front like v8.22), forearms diagonal up-inward from
+// lower elbows, fingers curve so fingernails/fingertips touch
+// at the top centre dip, thumb pads together at the bottom
+// point, clear heart opening. Measured in lab: index tips
+// 0.003 m, middle tips 0.008 m, thumb tips 0.007 m. Direct
+// thumb joints swing the pads inward to meet. Korean Heart
+// remains removed; stage fix + Signature Sound carried.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.22 'Hand Heart fingertips + thumb pads':
+// Base v8.21. Dec 18, 2026 Niecee explained how the heart sign is
+// made: the other fingers curve so the fingernails/fingertips are
+// close to each other at the top, while the thumb pads are close
+// together at the bottom. Retuned against her Heart.jpg (lab
+// hh-v822a/b, 21 candidates, contact sheets viewed; chosen
+// v822b8-combo2): hand rotation brings index/middle arcs over the
+// top with fingertips touching at the centre dip, thumbs angled
+// inward with pads meeting at the bottom point, clear heart
+// opening. Measured in lab: index tips 0.001 m, thumb tips
+// 0.001 m, middle tips 0.013 m. Korean Heart remains removed from
+// Hand Gestures; stage-background fix + Signature Sound carried.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.21 'Hand Heart reference match':
+// Base v8.20. Niecee sent Heart.jpg reference Dec 13, 2026: forearms
+// diagonal up-inward from lower sides, wrists at the heart sides,
+// index/middle arcs form the top lobes with fingertips meeting at the
+// centre dip, thumbs extended horizontally inward meeting at the
+// bottom point, clear heart opening. Rebuilt against that picture
+// (lab hh-v821a..g, 70 candidates, side-by-side contact sheets with
+// the reference; chosen from v821f3-uaz78): elbows lower/out so the
+// forearms run diagonal, wrists wider at the sides, ring/little
+// tucked, thumbs horizontal. Korean Heart remains removed from Hand
+// Gestures. HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.20 'Hand Heart classic silhouette':
+// Base v8.19. Niecee verdict on v8.19: still not a heart. Rebuilt
+// against a classic two-hand heart template (lab hh-v820a/b/c/d,
+// 56 candidates, chosen v820d3-uaz55): fingertips meet at a centre
+// dip below rounded lobe peaks, index arcs form the upper lobes,
+// thumbs straight diagonal meeting at the bottom point, palms
+// forward, elbows out. Measured: thumb tips meet 0.000 m, index
+// tips 0.021 m, dip 0.036 m below lobe peak, palmZ 0.86. Korean
+// Heart remains removed from Hand Gestures. HELD until her verdict.
+// Base v8.18 (Hand Heart replaces Korean Heart, held). Niecee verdict on v8.18: it looked like an O, not a heart. Retuned wider: hands apart for rounded top lobes, clear centre dip, sides taper to a sharp diagonal thumb point (lab hh-v819a/b/c, chosen v819s-thumb55). Dec 13, 2026: Niecee said
+// "instead of the Korean heart sign do the hand heart sign instead"
+// and "Remove Korean heart from Hand Gestures list entirely; Hand
+// Heart replaces it." The Hand Gestures button is relabelled
+// '🫶 Hand Heart' at load (index v6.9 unchanged, script paste only)
+// and the old kheart key maps to handHeart, so the Korean/finger
+// heart pose is no longer reachable anywhere. New pose: BOTH hands
+// in front of her chest forming a heart — palms to the viewer,
+// fingers curved inward meeting at the top centre dip, thumbs
+// meeting at the bottom point, heart-shaped space between the
+// hands. Iterated in the lab (24 candidates, batches hh-b1..b3,
+// renders handheart-b*-closeup.png): finger flexion alone curls
+// toward the camera and reads as claws, so the inward curve is
+// joint-Y bend (intermediate -0.48, distal -0.40, mirrored) on
+// top of gentle curl; settled index tips meet ~0.004 m, thumb
+// tips ~0.015 m, palmZ ~0.98. Flat 2D models reuse the flat-safe
+// Omnia-sign arm retune (quads stay facing forward; no fingers).
+// Other signs/stances/dances/wizard/sound untouched. Niecee's eyes
+// are the final verdict. HELD: do NOT paste until she says go.
+// Paste into script.js only; index v6.9 unchanged.
+// Omnia VRM Studio — script v8.17 'Signature Sound':
+// Base v8.16 (stage background fix, held). Original WebAudio only —
+// no audio files, nothing external, Omnia owns its sound identity.
+// Welcome: short metallic-electronic signature with a pink-energy
+// synth sweep on the first interaction (when sound is enabled).
+// Avatar Studio: futuristic ambient electronic — smooth synth pads,
+// deep atmosphere drone, gentle pulses, cinematic swell layers, no
+// vocals, low volume. Navigation: subtle metallic clicks / digital
+// chimes on category select. SAVE CHARACTER: distinctive Omnia
+// confirmation tone. Top-right OMNIA SOUND control: Background Music
+// On/Off, Interface Sounds On/Off, music volume — independent and
+// remembered in localStorage. Sound is OFF by default until enabled
+// (reconciles the old icebreaker: it no longer auto-starts on first
+// tap for a new visitor; enabling Background Music brings the same
+// ambient loop + swell in, and the preference is remembered).
+// Livestream/call ducking: window.omniaSoundDuck(true/false) (also
+// omnia:livestream-start/end + omnia:call-start/end events) lowers
+// background music automatically. Paste into script.js only; index
+// v6.9 unchanged.
+// Omnia VRM Studio — script v8.16 'stage background fix':
 // Base v8.14 (Choose Avatar Style first, LIVE Dec 13).
 // Dec 13, 2026: Niecee reported old screen appears ~3s then new
 // appears — problem. Cause: index v6.8 static old splash (slash SVG,
@@ -368,7 +481,7 @@ import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
   st.textContent = `
   :root{--omnia-pink:#FF2E88;--omnia-gold:#d8b978;--omnia-chrome:#c9ccd6;--omnia-panel:#0b0b10;--omnia-panel2:#14141c}
   body{background:#050507!important;color:#f2f2f5}
-  #stage-wrap{background:radial-gradient(ellipse 70% 55% at 50% 38%,rgba(255,46,136,.14),transparent 60%),radial-gradient(circle at 50% 45%,#1a1226 0%,#050507 78%)!important;box-shadow:inset 0 0 120px rgba(0,0,0,.85)}
+  #stage-wrap{background:radial-gradient(ellipse 70% 55% at 50% 38%,rgba(255,46,136,.14),transparent 60%),radial-gradient(circle at 50% 45%,#1a1226 0%,#050507 78%);box-shadow:inset 0 0 120px rgba(0,0,0,.85)}
   #sidebar{background:linear-gradient(180deg,#0d0d13,#08080c)!important;border-left:1px solid rgba(201,204,214,.22)!important;scrollbar-color:#3a3a48 #0b0b10}
   .section-title{color:#b9bcc9!important;letter-spacing:.14em;border-bottom:1px solid rgba(216,185,120,.28)!important}
   .acc-row{background:linear-gradient(180deg,#17171f,#101018)!important;color:#ececf2!important;border:1px solid rgba(201,204,214,.20)!important;border-radius:10px!important;padding:12px 14px!important;font-size:14px!important}
@@ -2104,7 +2217,25 @@ const OMNIA_SWELL_END = 6.0;    // seconds after the first tap: settled back to 
 const OMNIA_SWELL_ARP = [220.00, 261.63, 329.63, 440.00, 523.25, 659.25, 880.00, 1046.50, 1318.51, 1760.00, 2093.00, 2637.00];
 
 let omniaAudioCtx = null, omniaMusicBus = null, omniaPadBus = null, omniaArpBus = null, omniaAnalyser = null;
-let omniaMusicStarted = false, omniaMusicMuted = false, omniaSwellPlayed = false;
+let omniaMusicStarted = false, omniaSwellPlayed = false;
+// v8.17 Signature Sound preferences: OFF by default until enabled,
+// independent music/interface switches + volume, remembered.
+const OMNIA_SOUND_KEY = 'omnia-sound-v1';
+const omniaSoundPrefs = (() => {
+  const d = { music: false, interface: false, volume: 0.5 };
+  try { const raw = JSON.parse(localStorage.getItem(OMNIA_SOUND_KEY) || 'null');
+    if (raw) return { music: !!raw.music, interface: !!raw.interface,
+      volume: Math.min(1, Math.max(0, +raw.volume >= 0 ? +raw.volume : 0.5)) };
+  } catch (e) {}
+  return d;
+})();
+function omniaSoundSavePrefs() {
+  try { localStorage.setItem(OMNIA_SOUND_KEY, JSON.stringify(omniaSoundPrefs)); } catch (e) {}
+}
+let omniaMusicMuted = !omniaSoundPrefs.music;
+let omniaInterfaceBus = null, omniaDuckGain = null, omniaInterfaceAnalyser = null;
+let omniaSignaturePlayed = 0, omniaClickCount = 0, omniaSaveToneCount = 0, omniaDucked = false;
+function omniaMusicLevel() { return 0.22 * omniaSoundPrefs.volume; }
 let omniaMusicTimer = null, omniaNextNoteTime = 0, omniaArpStep = 0, omniaChordIdx = 0, omniaChordEndTime = 0;
 
 function omniaMusicPad(freqs, when, dur, gainLevel, cutoff) {
@@ -2177,11 +2308,11 @@ function omniaMusicSwell(t0) {
   omniaSwellPlayed = true;
   // If she muted before the first tap, the opening stays silent — the
   // bus holds at 0 and unmuting later brings back the quiet loop.
-  if (omniaMusicMuted) { omniaMusicBus.gain.setValueAtTime(0, t0); return; }
+  if (!omniaSoundPrefs.music) { omniaMusicBus.gain.setValueAtTime(0, t0); return; }
   // The bus IS the swell: quiet start, crescendo, settle.
   omniaMusicBus.gain.setValueAtTime(0, t0);
-  omniaMusicBus.gain.linearRampToValueAtTime(OMNIA_SWELL_PEAK, t0 + OMNIA_SWELL_HIT_AT);
-  omniaMusicBus.gain.linearRampToValueAtTime(OMNIA_MUSIC_LOOP_GAIN, t0 + OMNIA_SWELL_END);
+  omniaMusicBus.gain.linearRampToValueAtTime(OMNIA_SWELL_PEAK * omniaSoundPrefs.volume, t0 + OMNIA_SWELL_HIT_AT);
+  omniaMusicBus.gain.linearRampToValueAtTime(omniaMusicLevel(), t0 + OMNIA_SWELL_END);
   // The rising drone: a low sine climbing an octave under the crescendo,
   // swelling in with it and sinking back to a whisper.
   const drone = omniaAudioCtx.createOscillator();
@@ -2206,7 +2337,7 @@ function omniaMusicSwell(t0) {
   omniaMusicHit([220.00, 261.63, 329.63, 440.00, 880.00], t0 + OMNIA_SWELL_HIT_AT);
 }
 function omniaMusicSchedule() {
-  if (!omniaAudioCtx || omniaAudioCtx.state !== 'running') return;
+  if (!omniaAudioCtx || omniaAudioCtx.state !== 'running' || !omniaSoundPrefs.music) return;
   const ahead = omniaAudioCtx.currentTime + 0.6;
   while (omniaNextNoteTime < ahead) {
     const t = omniaNextNoteTime;
@@ -2220,8 +2351,98 @@ function omniaMusicSchedule() {
     const step = OMNIA_MUSIC_ARP[omniaArpStep % OMNIA_MUSIC_ARP.length];
     const f = step === 4 ? chord[3] * 2 : chord[step];
     omniaMusicPluck(f, t);
+    // v8.17 gentle futuristic pulse: a soft sub-sine heartbeat on the
+    // chord root every other step — felt more than heard, never loud.
+    if (omniaArpStep % 2 === 0) {
+      const po = omniaAudioCtx.createOscillator(); po.type = 'sine';
+      po.frequency.value = chord[0] / 2;
+      const pg = omniaAudioCtx.createGain();
+      pg.gain.setValueAtTime(0, t);
+      pg.gain.linearRampToValueAtTime(0.10, t + 0.03);
+      pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      po.connect(pg); pg.connect(omniaPadBus);
+      po.start(t); po.stop(t + 0.5);
+    }
     omniaArpStep++;
     omniaNextNoteTime += OMNIA_MUSIC_ARP_SECS;
+  }
+}
+// v8.17 OMNIA AUDIO SIGNATURE — original, generated: three metallic
+// electronic tones (A–E–A, inharmonic partials through a bandpass for
+// the chrome ring) under a pink-energy synth sweep rising through a
+// lowpass. Short (~1.2s), recognizable, never loud.
+function omniaMetalTone(freq, when, dur, gainLevel, dest) {
+  const bp = omniaAudioCtx.createBiquadFilter();
+  bp.type = 'bandpass'; bp.frequency.value = freq * 2; bp.Q.value = 1.2;
+  const g = omniaAudioCtx.createGain();
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(gainLevel, when + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  bp.connect(g); g.connect(dest);
+  for (const [mult, amp] of [[1, 1], [2.76, 0.35], [5.4, 0.12]]) {
+    const o = omniaAudioCtx.createOscillator();
+    o.type = 'sine'; o.frequency.value = freq * mult;
+    const og = omniaAudioCtx.createGain(); og.gain.value = amp;
+    o.connect(og); og.connect(bp); o.start(when); o.stop(when + dur + 0.05);
+  }
+}
+function omniaPlaySignature() {
+  if (!omniaAudioCtx || !omniaSoundPrefs.music) return false;
+  const t0 = omniaAudioCtx.currentTime + 0.02;
+  [440.00, 659.25, 880.00].forEach((f, i) =>
+    omniaMetalTone(f, t0 + i * 0.11, 0.9, 0.16, omniaMusicBus));
+  // Pink-energy sweep: a soft saw rising 320 -> 1900Hz, filtered.
+  const sw = omniaAudioCtx.createOscillator(); sw.type = 'sawtooth';
+  sw.frequency.setValueAtTime(320, t0);
+  sw.frequency.exponentialRampToValueAtTime(1900, t0 + 0.45);
+  const lp = omniaAudioCtx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 2400;
+  const sg = omniaAudioCtx.createGain();
+  sg.gain.setValueAtTime(0, t0);
+  sg.gain.linearRampToValueAtTime(0.035, t0 + 0.18);
+  sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.6);
+  sw.connect(lp); lp.connect(sg); sg.connect(omniaMusicBus);
+  sw.start(t0); sw.stop(t0 + 0.65);
+  omniaSignaturePlayed++;
+  return true;
+}
+function omniaPlayClick() {
+  if (!omniaAudioCtx || !omniaSoundPrefs.interface) return false;
+  omniaAudioCtx.resume();
+  omniaMetalTone(1567.98, omniaAudioCtx.currentTime + 0.01, 0.16, 0.07, omniaInterfaceBus);
+  omniaClickCount++;
+  return true;
+}
+function omniaPlaySaveTone() {
+  if (!omniaAudioCtx || !omniaSoundPrefs.interface) return false;
+  omniaAudioCtx.resume();
+  const t0 = omniaAudioCtx.currentTime + 0.02;
+  [659.25, 880.00, 1318.51].forEach((f, i) =>
+    omniaMetalTone(f, t0 + i * 0.09, 0.8, 0.11, omniaInterfaceBus));
+  omniaSaveToneCount++;
+  return true;
+}
+// Livestream / call ducking: lower background music automatically.
+function omniaSoundDuck(on) {
+  omniaDucked = !!on;
+  if (omniaAudioCtx && omniaDuckGain) {
+    omniaDuckGain.gain.cancelScheduledValues(omniaAudioCtx.currentTime);
+    omniaDuckGain.gain.setTargetAtTime(omniaDucked ? 0.12 : 1, omniaAudioCtx.currentTime, 0.25);
+  }
+  return omniaDucked;
+}
+window.omniaSoundDuck = omniaSoundDuck;
+window.omniaSetCallActive = omniaSoundDuck;
+for (const ev of ['omnia:livestream-start', 'omnia:call-start'])
+  window.addEventListener(ev, () => omniaSoundDuck(true));
+for (const ev of ['omnia:livestream-end', 'omnia:call-end'])
+  window.addEventListener(ev, () => omniaSoundDuck(false));
+function omniaMusicApplyGain() {
+  omniaMusicMuted = !omniaSoundPrefs.music;
+  if (omniaAudioCtx && omniaMusicBus) {
+    omniaMusicBus.gain.cancelScheduledValues(omniaAudioCtx.currentTime);
+    omniaMusicBus.gain.setTargetAtTime(
+      omniaSoundPrefs.music ? omniaMusicLevel() : 0, omniaAudioCtx.currentTime, 0.25);
   }
 }
 function startOmniaMusic() {
@@ -2232,7 +2453,18 @@ function startOmniaMusic() {
   // Buses: pad + arpeggio into one quiet music bus (0.16), then out.
   omniaMusicBus = omniaAudioCtx.createGain();
   omniaMusicBus.gain.value = 0;
-  omniaMusicBus.connect(omniaAudioCtx.destination);
+  // Duck gain sits between music and output so a livestream/call can
+  // lower the background automatically (omniaSoundDuck).
+  omniaDuckGain = omniaAudioCtx.createGain();
+  omniaDuckGain.gain.value = omniaDucked ? 0.12 : 1;
+  omniaMusicBus.connect(omniaDuckGain);
+  omniaDuckGain.connect(omniaAudioCtx.destination);
+  omniaInterfaceBus = omniaAudioCtx.createGain();
+  omniaInterfaceBus.gain.value = 0.9;
+  omniaInterfaceBus.connect(omniaAudioCtx.destination);
+  omniaInterfaceAnalyser = omniaAudioCtx.createAnalyser();
+  omniaInterfaceAnalyser.fftSize = 512;
+  omniaInterfaceBus.connect(omniaInterfaceAnalyser);
   omniaPadBus = omniaAudioCtx.createGain(); omniaPadBus.gain.value = 0.5;
   omniaPadBus.connect(omniaMusicBus);
   omniaArpBus = omniaAudioCtx.createGain(); omniaArpBus.gain.value = 0.5;
@@ -2260,46 +2492,117 @@ function startOmniaMusic() {
   omniaAnalyser.fftSize = 512;
   omniaMusicBus.connect(omniaAnalyser);
   omniaMusicTimer = setInterval(omniaMusicSchedule, 200);
-  omniaMusicSchedule();
+  if (omniaSoundPrefs.music) omniaMusicSchedule();
   // The legendary opening (v6.7.2): the first tap swells the music up
   // from silence — quiet mysterious start, epic crest, big chord hit —
   // then it settles into the quiet loop. Never a sudden start.
   omniaAudioCtx.resume();
-  omniaMusicSwell(omniaAudioCtx.currentTime);
+  if (omniaSoundPrefs.music) {
+    omniaPlaySignature();
+    omniaMusicSwell(omniaAudioCtx.currentTime);
+  }
 }
 function omniaMusicToggle() {
-  const btn = document.getElementById('omnia-music-btn');
-  omniaMusicMuted = !omniaMusicMuted;
-  if (btn) {
-    btn.textContent = omniaMusicMuted ? '🔇' : '🔊';
-    btn.classList.toggle('muted', omniaMusicMuted);
-    btn.setAttribute('aria-label', omniaMusicMuted ? 'Unmute music' : 'Mute music');
+  omniaSoundPrefs.music = !omniaSoundPrefs.music;
+  omniaSoundSavePrefs();
+  if (omniaSoundPrefs.music) {
+    if (!omniaMusicStarted) startOmniaMusic();
+    else { omniaAudioCtx.resume(); omniaPlaySignature(); omniaMusicSchedule(); }
   }
-  if (omniaAudioCtx && omniaMusicBus) {
-    omniaMusicBus.gain.cancelScheduledValues(omniaAudioCtx.currentTime);
-    omniaMusicBus.gain.setTargetAtTime(omniaMusicMuted ? 0 : OMNIA_MUSIC_LOOP_GAIN, omniaAudioCtx.currentTime, 0.3);
-  }
+  omniaMusicApplyGain();
+  if (window.__omniaSoundSyncUI) window.__omniaSoundSyncUI();
   return omniaMusicMuted;
 }
 // The first tap anywhere starts the music (browsers need a gesture).
 // pointerdown fires before click, so even the splash tap counts.
 document.addEventListener('pointerdown', function _omniaMusicFirstTap() {
-  startOmniaMusic();
+  // Sound is off by default until enabled: a first tap only starts
+  // audio when a remembered preference has it on. Enabling in the
+  // OMNIA SOUND panel is itself the enabling gesture.
+  if (omniaSoundPrefs.music || omniaSoundPrefs.interface) startOmniaMusic();
   document.removeEventListener('pointerdown', _omniaMusicFirstTap);
 });
 
-// --- the mute button (injected at module load, revealed with the logo) ---
-(function injectMusicButton() {
+// --- OMNIA SOUND control (v8.17, replaces the old mute button) ---
+(function injectSoundControl() {
+  const st = document.createElement('style');
+  st.textContent =
+    '#omnia-music-btn{position:fixed!important;top:14px!important;right:18px!important;left:auto!important;width:auto!important;height:40px!important;padding:0 16px;border-radius:999px!important;border:1px solid rgba(201,204,214,.45)!important;background:linear-gradient(160deg,rgba(38,38,52,.82),rgba(10,10,16,.88))!important;backdrop-filter:blur(14px);color:#fff;font-size:11px!important;letter-spacing:.22em;cursor:pointer;z-index:10001;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 22px rgba(0,0,0,.45)}'
+    + '#omnia-music-btn:hover{border-color:rgba(255,46,136,.8)!important;box-shadow:0 0 16px rgba(255,46,136,.35)}'
+    + '#omnia-music-btn.hidden{display:none}'
+    + '#omnia-sound-panel{position:fixed;top:62px;right:18px;width:264px;z-index:10001;padding:16px 18px;border-radius:16px;color:#f2f2f6;font-family:Inter,Helvetica,Arial,sans-serif;background:linear-gradient(160deg,rgba(34,34,48,.88),rgba(8,8,14,.92));border:1px solid rgba(201,204,214,.4);backdrop-filter:blur(16px) saturate(1.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 40px rgba(0,0,0,.55)}'
+    + '#omnia-sound-panel.hidden{display:none}'
+    + '#omnia-sound-panel h3{margin:0 0 4px;font-size:12px;letter-spacing:.3em;font-weight:600}'
+    + '#omnia-sound-panel .osp-sub{font-size:11px;color:#b8b4aa;margin-bottom:12px}'
+    + '#omnia-sound-panel label.osp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;font-size:13px;cursor:pointer;border-top:1px solid rgba(255,255,255,.08)}'
+    + '#omnia-sound-panel input[type=checkbox]{appearance:none;width:44px;height:24px;border-radius:999px;background:#2a2a38;border:1px solid rgba(201,204,214,.4);position:relative;cursor:pointer;transition:.2s;flex:none}'
+    + '#omnia-sound-panel input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#c9ccd4;transition:.2s}'
+    + '#omnia-sound-panel input[type=checkbox]:checked{background:linear-gradient(90deg,#ff2e88,#c2185b);border-color:#ff2e88;box-shadow:0 0 12px rgba(255,46,136,.5)}'
+    + '#omnia-sound-panel input[type=checkbox]:checked::after{left:22px;background:#fff}'
+    + '#omnia-sound-panel input[type=range]{width:100%;accent-color:#ff2e88;cursor:pointer}'
+    + '#omnia-sound-panel .osp-vol{display:flex;justify-content:space-between;font-size:11px;color:#b8b4aa;margin-top:2px}';
+  document.head.appendChild(st);
   const btn = document.createElement('button');
   btn.id = 'omnia-music-btn';
   btn.className = 'hidden';
-  btn.textContent = '🔊';
-  btn.setAttribute('aria-label', 'Mute music');
-  btn.onclick = omniaMusicToggle;
+  btn.textContent = '♪ OMNIA SOUND';
+  btn.setAttribute('aria-label', 'Omnia sound controls');
+  btn.setAttribute('aria-expanded', 'false');
+  const panel = document.createElement('div');
+  panel.id = 'omnia-sound-panel';
+  panel.className = 'hidden';
+  panel.innerHTML = '<h3>OMNIA SOUND</h3><div class="osp-sub">Signature sound identity</div>'
+    + '<label class="osp-row"><span>Background Music</span><input type="checkbox" id="osp-music"></label>'
+    + '<label class="osp-row"><span>Interface Sounds</span><input type="checkbox" id="osp-interface"></label>'
+    + '<label class="osp-row" style="display:block"><span>Music volume</span>'
+    + '<input type="range" id="osp-volume" min="0" max="100" step="1">'
+    + '<span class="osp-vol"><span>Quiet</span><span id="osp-vol-val"></span></span></label>';
   document.body.appendChild(btn);
+  document.body.appendChild(panel);
+  const musicEl = panel.querySelector('#osp-music');
+  const ifaceEl = panel.querySelector('#osp-interface');
+  const volEl = panel.querySelector('#osp-volume');
+  const volVal = panel.querySelector('#osp-vol-val');
+  function syncUI() {
+    musicEl.checked = omniaSoundPrefs.music;
+    ifaceEl.checked = omniaSoundPrefs.interface;
+    volEl.value = Math.round(omniaSoundPrefs.volume * 100);
+    volVal.textContent = Math.round(omniaSoundPrefs.volume * 100) + '%';
+    btn.classList.toggle('muted', !omniaSoundPrefs.music && !omniaSoundPrefs.interface);
+  }
+  window.__omniaSoundSyncUI = syncUI;
+  btn.onclick = () => {
+    const open = panel.classList.toggle('hidden') === false;
+    btn.setAttribute('aria-expanded', String(open));
+  };
+  musicEl.addEventListener('change', () => {
+    omniaSoundPrefs.music = musicEl.checked;
+    omniaSoundSavePrefs();
+    if (musicEl.checked) {
+      if (!omniaMusicStarted) startOmniaMusic();
+      else { omniaAudioCtx.resume(); omniaPlaySignature(); omniaMusicSchedule(); }
+    }
+    omniaMusicApplyGain(); syncUI();
+  });
+  ifaceEl.addEventListener('change', () => {
+    omniaSoundPrefs.interface = ifaceEl.checked;
+    omniaSoundSavePrefs();
+    if (ifaceEl.checked) {
+      if (!omniaMusicStarted) startOmniaMusic();
+      omniaPlayClick(); // audible confirmation that interface sounds are on
+    }
+    syncUI();
+  });
+  volEl.addEventListener('input', () => {
+    omniaSoundPrefs.volume = (+volEl.value) / 100;
+    omniaSoundSavePrefs();
+    omniaMusicApplyGain(); syncUI();
+  });
+  syncUI();
 })();
 
 window.omniaMusicToggle = omniaMusicToggle;
+window.__omniaPlaySignature = omniaPlaySignature;
 window.__omniaMusicState = function () {
   let level = null;
   if (omniaAnalyser) {
@@ -2318,7 +2621,20 @@ window.__omniaMusicState = function () {
     // chords (Am–F–Dm–E, with the G# in the E chord) and slow tempo.
     chords: OMNIA_MUSIC_CHORDS,
     tempo: { chordSecs: OMNIA_MUSIC_CHORD_SECS, arpSecs: OMNIA_MUSIC_ARP_SECS },
-    level: level
+    level: level,
+    prefs: { ...omniaSoundPrefs },
+    signaturePlayed: omniaSignaturePlayed,
+    clickCount: omniaClickCount,
+    saveToneCount: omniaSaveToneCount,
+    ducked: omniaDucked,
+    duckGain: omniaDuckGain ? omniaDuckGain.gain.value : null,
+    interfaceLevel: (() => {
+      if (!omniaInterfaceAnalyser) return null;
+      const d = new Uint8Array(omniaInterfaceAnalyser.fftSize);
+      omniaInterfaceAnalyser.getByteTimeDomainData(d);
+      let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128));
+      return m;
+    })()
   };
 };
 
@@ -2422,6 +2738,9 @@ function applyMocap(dt) {
 }
 
 window.setHand = (gesture, btn) => {
+  // v8.18: Korean Heart removed entirely — any stale kheart key
+  // (old button/cache) lands on Hand Heart instead.
+  if (gesture === 'kheart') gesture = 'handHeart';
   currentHand = gesture;
   // v5.9: the 7 measured signs are PURE code poses — no mocap clip. The clips used
   // to override the code arms and morph the sign (Korean Heart showed three looks
@@ -2430,7 +2749,7 @@ window.setHand = (gesture, btn) => {
   // pose, so mocapFor is empty and it clears any active stance like the signs.
   // Tapping a sign also clears any active stance, so the avatar STANDS STILL
   // while holding the sign instead of grooving underneath it.
-  const SIGN_POSES = ['kheart', 'peace', 'shaka', 'rock', 'bird', 'rebel2', 'omniaSign', 'westside', 'vulcan', 'crossedArms'];
+  const SIGN_POSES = ['handHeart', 'peace', 'shaka', 'rock', 'bird', 'rebel2', 'omniaSign', 'westside', 'vulcan', 'crossedArms'];
   const mocapFor = {};
   if (mocapFor[gesture]) mocapPlay(mocapFor[gesture]); else mocapStop();
   if (SIGN_POSES.includes(gesture)) {
@@ -2440,6 +2759,16 @@ window.setHand = (gesture, btn) => {
   document.querySelectorAll('#hand-grid .pose-btn, #attitude-grid .pose-btn, #action-grid .pose-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
 };
+
+// v8.18: replace the Korean Heart entry in Hand Gestures with
+// Hand Heart (the button lives in index.html; relabel + rewire it
+// here so this stays a script-only paste, index v6.9 unchanged).
+document.querySelectorAll('#hand-grid .pose-btn').forEach(b => {
+  if ((b.getAttribute('onclick') || '').includes("setHand('kheart'")) {
+    b.textContent = '🫶 Hand Heart';
+    b.setAttribute('onclick', "setHand('handHeart', this)");
+  }
+});
 
 window.setExpr = (expr, btn) => { currentExpr = expr; activateBtn(btn); };
 
@@ -2524,11 +2853,19 @@ window.setBg = (bg, btn) => {
     fairy: 'radial-gradient(circle at 50% 45%, #14352b 0%, #0a1a14 100%)',
     island: 'radial-gradient(circle at 50% 35%, #2b5ea7 0%, #122a4d 100%)',
     battlerealm: 'radial-gradient(circle at 50% 40%, #3d2b57 0%, #170f29 100%)',
+    sunset: 'radial-gradient(circle at 50% 40%, #7c2d4e 0%, #1c0f1e 100%)',
+    coral: 'radial-gradient(circle at 50% 40%, #0e4a5a 0%, #081a24 100%)',
     studio: 'radial-gradient(circle at 50% 45%, #1c1236 0%, #090d12 100%)'
   };
   const file = bg;
   // Real drawn scene from the backgrounds folder; the color stays as a fallback underneath.
-  stageWrap.style.background = `url('./${file}.jpg') center / cover no-repeat, ${gradients[bg] || gradients.studio}`;
+  // v8.16: set with priority so no stylesheet rule can cover the stage
+  // scene (the Phase 1 polish rule previously pinned #stage-wrap with
+  // !important and every stage click was invisible behind the avatar).
+  stageWrap.style.setProperty('background',
+    `url('./${file}.jpg') center / cover no-repeat, ${gradients[bg] || gradients.studio}`,
+    'important');
+  stageWrap.dataset.stageBg = bg;
 };
 
 window.setFx = (fx, btn) => {
@@ -2917,29 +3254,49 @@ function updateTargets(t) {
       setTarget(`${side}LowerArm`, 0, dir * -0.55, dir * -1.05);
       setTarget(`${side}Hand`, 0, 0, 0);
     });
-  } else if (g === 'kheart') {
-    // Korean finger heart: right hand up by her chin, thumb + index tips crossed, rest curled.
-    // v8.4: the generic curl/spread recipe could not make the pinch — settled
-    // thumb/index tips were 0.0735 m apart, so it read as one finger up. These
-    // direct normalized joint targets were searched on Niecee's actual model
-    // through the live update path and bring the tips to ~0.01 m with the
-    // thumb and index visibly crossing; middle/ring/little stay fully folded.
-    setTarget('RightThumbMetacarpal', -1.01, -1.03, -0.08);
-    setTarget('RightThumbProximal', 0.27, 0.01, -0.38);
-    setTarget('RightThumbDistal', 0.42, 0, 0);
-    setTarget('RightIndexProximal', 0.41, -0.25, 0.44);
-    setTarget('RightIndexIntermediate', 0, 0, 0.78);
-    setTarget('RightIndexDistal', 0, 0, 0.09);
-    setFingerTarget('Right', 'Middle', 1.39, 0, t);
-    setFingerTarget('Right', 'Ring', 1.40, 0, t);
-    setFingerTarget('Right', 'Little', 1.39, 0, t);
-    // v5.9: wrist flipped — v5.8 had the hand upside down (palm to the floor,
-    // fingers pointing down), which read as a small edge-on claw. Now the hand
-    // is upright by her cheek, palm to the camera, pinch facing you (lab53b:
-    // palm 1.00, hand axis 1.00).
-    setTarget('RightUpperArm', -0.735 + breathe, -0.245, 1.030);
-    setTarget('RightLowerArm', -0.220, 2.010, 0.640);
-    setTarget('RightHand', 0.790, -0.380, -0.745);
+  } else if (g === 'handHeart') {
+    // Hand Heart (v8.25, C-shape method + Niecee's instruction,
+    // strict match to her Heart.jpg): both hands form a C,
+    // wrists apart at the same height, hands brought together,
+    // two joints of each finger bend to curve, index
+    // fingertips/nails touch at the top, thumbs point down with
+    // pads visibly together touching at the bottom point (no
+    // gap — her v8.24 correction), clear heart opening.
+    // Lab hh-v825a/b, chosen v825b5-metaz72proy46.
+    // Mirror rule: x same, y/z flip.
+    ['Left', 'Right'].forEach(side => {
+      const dir = side === 'Left' ? 1 : -1;
+      const curls = [0.15, 0.55, 0.58, 0.70, 0.78];
+      poseFingers(side, curls, [-0.50, 0, 0, 0, 0], t, 0.012);
+      ['Index', 'Middle', 'Ring', 'Little'].forEach((f, i) => {
+        const c = curls[i + 1];
+        setTarget(`${side}${f}Proximal`, 0, 0, -dir * (c * 1.104));
+        setTarget(`${side}${f}Intermediate`, 0, dir * -0.40, -dir * (c * 1.14));
+        setTarget(`${side}${f}Distal`, 0, dir * -0.32, -dir * (c * 0.744));
+      });
+      // Direct thumb joints: metacarpal Z swing brings the
+      // thumb pads together at the bottom point.
+      setTarget(`${side}ThumbMetacarpal`, -0.035, dir * 0.093, dir * -0.72);
+      setTarget(`${side}ThumbProximal`, 0.069, dir * -0.46, dir * 0.047);
+      setTarget(`${side}ThumbDistal`, 0.012, 0, dir * 0.057);
+      setTarget(`${side}UpperArm`, -0.50 + breathe, dir * -0.64, dir * -1.00);
+      setTarget(`${side}LowerArm`, -0.30, dir * -1.15, dir * -0.50);
+      setTarget(`${side}Hand`, 1.65, dir * -0.35, dir * 1.76);
+      // Flat 2D: shared targets turn the arm quads edge-on (blades);
+      // reuse the flat-safe Omnia-sign arm retune so the quads stay
+      // facing forward and the hands meet at her chin.
+      if (isFlatModel()) {
+        if (side === 'Left') {
+          setTarget('LeftUpperArm', -0.060 + breathe, 0.340, -1.640);
+          setTarget('LeftLowerArm', 0.065, 0.250, -0.020);
+          setTarget('LeftHand', -0.745, -0.835, 0.090);
+        } else {
+          setTarget('RightUpperArm', 0.530 + breathe, -0.250, 1.520);
+          setTarget('RightLowerArm', 0.135, 0, 0.370);
+          setTarget('RightHand', 0.045, 1.965, -0.810);
+        }
+      }
+    });
   } else if (g === 'rock') {
     // Rock on: both hands up beside her cheeks, index + pinky out,
     // middle + ring held down by the thumb pressing across the front.
@@ -3446,7 +3803,7 @@ window.addEventListener('resize', () => {
     sidebar.scrollTop = 0;
   }
   nav.querySelectorAll('.id-nav-btn').forEach(b =>
-    b.addEventListener('click', () => selectCat(b.dataset.cat)));
+    b.addEventListener('click', () => { selectCat(b.dataset.cat); omniaPlayClick(); }));
   window.__omniaSelectCategory = selectCat;
 
   document.getElementById('id-save-character').addEventListener('click', () => {
@@ -3465,6 +3822,7 @@ window.addEventListener('resize', () => {
     };
     try { localStorage.setItem('omnia-identity-save-v1', JSON.stringify(snap)); } catch (e) { /* private mode */ }
     const btn = document.getElementById('id-save-character');
+    omniaPlaySaveTone();
     btn.textContent = 'SAVED ✓';
     document.getElementById('id-save-status').textContent = 'Saved on this device';
     setTimeout(() => { btn.textContent = 'SAVE CHARACTER'; }, 1800);
