@@ -1,3 +1,19 @@
+// Omnia VRM Studio — script v8.38 'Double Middle mirror':
+// Base v8.37 (live; Niecee approved Middle Finger Dec 19, 2026,
+// notch gone, and chose Double Middle next). Double Middle
+// (rebel2, non-flat) now mirrors the approved v8.37 Middle
+// Finger on BOTH hands: back of hand to camera, middle long
+// smooth (joints zeroed, no line across), neighbours tucked,
+// thumb base covering the side notch, wrist broad/natural on
+// the cuff, hands beside cheeks, elbows tucked. Mirror rule
+// x same, y/z flipped (dir Left +1 / Right -1); the Right hand
+// values are byte-for-byte the approved v8.37 pose. Lab
+// rebel-v838a, 13 candidates, front + both-hand closeup sheets
+// vs Middle_Finger.jpg viewed; chosen v838a0-mirror (exact
+// mirror; hand/thumb/index/arm variants only added asymmetry).
+// Single Middle (bird) untouched; flat-2D keeps old rebel2
+// values; Hand Heart/stage fix/Signature Sound/Korean removal
+// carried. HELD until her verdict — her eyes decide, not lab.
 // Omnia VRM Studio — script v8.37 'Middle Finger notch gone':
 // Base v8.36 (held; Niecee Dec 18, 2026: notch is still there —
 // how do we get rid of it). Thumb metacarpal z -0.45 -> -0.10
@@ -3541,6 +3557,34 @@ function updateTargets(t) {
     setTarget('RightUpperArm', -0.750 + breathe * 0.5, -0.549, 1.500);
     setTarget('RightLowerArm', -0.107, 2.800 + breathe, -0.012);
     setTarget('RightHand', 4.550, -0.063, 0.110);
+  } else if (g === 'rebel2' && !isFlatModel()) {
+    // v8.38 Double Middle: exact mirror of approved v8.37 Middle
+    // Finger on both hands (dir Left +1 / Right -1; x same, y/z
+    // flipped). Thumb metacarpal covers the side notch, middle
+    // joints zeroed so no crease line crosses either finger.
+    ['Left', 'Right'].forEach(side => {
+      const dir = side === 'Left' ? 1 : -1;
+      setFingerTarget(side, 'Thumb', 1.45, 0, t, 0.012);
+      setTarget(`${side}ThumbMetacarpal`, -0.33, dir * 0.90, dir * 0.10);
+      setTarget(`${side}ThumbProximal`, 0.80, 0, dir * 0.45);
+      setFingerTarget(side, 'Index', 1.40, 0, t, 0.012);
+      setFingerTarget(side, 'Middle', 0.08, 0, t, 0.012);
+      setFingerTarget(side, 'Ring', 1.40, 0, t, 0.012);
+      setFingerTarget(side, 'Little', 1.45, 0, t, 0.012);
+      setTarget(`${side}IndexProximal`, 0, -dir * 0.70, -dir * 1.85);
+      setTarget(`${side}MiddleProximal`, 0, 0, 0);
+      setTarget(`${side}MiddleIntermediate`, 0, 0, 0);
+      setTarget(`${side}MiddleDistal`, 0, 0, 0);
+      setTarget(`${side}IndexIntermediate`, 0, 0, -dir * 2.00);
+      setTarget(`${side}IndexDistal`, 0, 0, -dir * 1.40);
+      ['Ring', 'Little'].forEach(f => {
+        setTarget(`${side}${f}Proximal`, 0, 0, -dir * 1.85);
+        setTarget(`${side}${f}Intermediate`, 0, 0, -dir * 1.60);
+      });
+      setTarget(`${side}UpperArm`, -0.750 + breathe * 0.5, dir * 0.549, -dir * 1.500);
+      setTarget(`${side}LowerArm`, -0.107, -dir * (2.800 + breathe), dir * 0.012);
+      setTarget(`${side}Hand`, 4.550, dir * 0.063, -dir * 0.110);
+    });
   } else if (g === 'bird' || g === 'rebel2') {
     // Middle finger: one hand, or both for Double.
     // v8.4: the middle finger is straight on both hands (0.18) and every
