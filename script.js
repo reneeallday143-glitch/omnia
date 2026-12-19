@@ -1,3 +1,137 @@
+// Omnia VRM Studio — script v8.37 'Middle Finger notch gone':
+// Base v8.36 (held; Niecee Dec 18, 2026: notch is still there —
+// how do we get rid of it). Thumb metacarpal z -0.45 -> -0.10
+// swings the thumb base across to cover the dark side notch
+// (number 3) completely: left hand edge reads one clean smooth
+// silhouette, no background showing through. Middle finger kept
+// smooth (joints zeroed, no line across), wrist/arm kept exactly
+// as v8.36 (fine per Niecee), index flush as v8.36. Lab
+// bird-v837a/b, 28 candidates, hand-zoom sheets viewed; chosen
+// v837a6-tmetaz-010 (thumb-cover; index-flush and thumb extremes
+// that stubbed/splayed rejected in-lab).
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.36 'Middle Finger notch + finger line':
+// Base v8.35 (held; Niecee Dec 18, 2026: number 3 side notch is the
+// problem and the little line across the finger is bugging her).
+// Middle joints zeroed (proximal/intermediate/distal 0) so no joint
+// crease line crosses the finger — smooth straight middle. Hand
+// x 4.10 -> 4.55 + folded index proximal y 0.50 -> 0.70 rolls the
+// hand so the dark side notch closes to a tiny sliver, wrist base
+// still broad on the cuff. Lab bird-v836a/b/c/d, 40 candidates,
+// hand-zoom sheets viewed; chosen v836d2-x455idxpy070.
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.35 'Middle Finger side gap closed':
+// Base v8.34 (held; Niecee Dec 18, 2026: still gap — keep fixing).
+// Wrist/arm/middle finger kept exactly as v8.34. Folded index tucked
+// flush to close the dark side gap: RightIndexProximal y 0.50,
+// RightIndexIntermediate z 1.60 -> 2.00, RightIndexDistal z 1.40.
+// Lab bird-v835a..f, 47 candidates, hand-zoom sheets vs
+// Middle_Finger.jpg viewed; chosen v835f1-proxy050int200.
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.34 'Middle Finger clean side gap':
+// Base v8.33 (held; Niecee Dec 18, 2026: finger is good, just the
+// little gap right on the side — make it cleaner and neater).
+// Wrist/arm/finger shape kept exactly as v8.33; only RightHand
+// z 0.000 -> 0.110, a small hand roll that closes the dark side
+// notch between folded index and hand edge for a neat silhouette.
+// Lab bird-v834a/b/c/d, 40 candidates, hand-zoom sheets vs
+// Middle_Finger.jpg viewed; chosen v834d1-handz011 (thumb-rise
+// candidates rejected in-lab: thumb read as a second finger).
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.33 'Middle Finger finger shape':
+// Base v8.32 (held, rejected Dec 18, 2026: wrist fine now, finger
+// itself not looking like actual middle finger). Wrist/arm kept
+// exactly as v8.32. Finger shape rebuilt vs Middle_Finger.jpg:
+// middle long straight vertical (curl 0.08), neighbours folded
+// knuckles either side (curl 1.40/1.45 + proximal override z 1.85,
+// intermediate 1.60 so no stub sticks up beside the middle),
+// thumb across front (proximal 0.80), hand x 3.912 -> 4.10 so the
+// middle reads long and vertical. Lab bird-v833b/c/d, 37 candidates,
+// contact + zoom sheets vs reference viewed; chosen v833d8-mid008.
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.32 'Middle Finger cuff-cover wrist':
+// Base v8.31 (held, rejected Dec 18, 2026: wrist still twisted —
+// pinched skinning where pronated hand meets cuff). Workaround:
+// angle hand/forearm forward (UpperArm x -0.285 -> -0.75, z 1.50)
+// so cuff top covers wrist junction, broader natural base, no
+// exposed twisted skin. Less exposed pronation, sign readable
+// beside cheek, middle only, neighbours tucked, thumb across.
+// Lab bird-v832a/b/c, 28 candidates, wrist-zoom sheets vs
+// Middle_Finger.jpg viewed; chosen v832c3-z150.
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.31 'Middle Finger natural arm chain':
+// Base v8.30 (held, rejected Dec 18, 2026: wrist still twisted).
+// Fundamental rebuild on the approved Peace arm chain: elbow
+// tucked, forearm vertical out of the cuff, hand beside cheek.
+// Back of hand to camera via pronation split across forearm/hand
+// axis, wrist neutral in line with forearm — no sideways hand
+// emerging from a diagonal cuff like v8.30. Middle straight only,
+// neighbours tucked, thumb across front. Lab bird-v831a..f, 72
+// candidates, contact + wrist-zoom sheets vs Middle_Finger.jpg
+// viewed; chosen v831g4 (UA z 1.55, LA y 2.80, Hand x 0.77+pi).
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.30 'Middle Finger natural wrist':
+// Base v8.29 (held, rejected Dec 18, 2026: wrist still twisted).
+// Completely natural wrist: forearm pronation carries the turn
+// (LowerArm y 2.90 -> 3.00), hand twist eased (Hand 0.77/2.65/2.65
+// -> 0.65/2.55/2.55), arm out (UpperArm z 0.80 -> 0.90) so the
+// forearm runs straight into a broad flat wrist base centred on
+// the sleeve cuff — no pinch, no twist. Back of hand to camera,
+// middle straight only, neighbours tucked, thumb across front,
+// beside cheek. Lab bird-v830a/b/c, 34 candidates, wrist-zoom
+// contact sheets vs Middle_Finger.jpg viewed; chosen v830c4.
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.29 'Middle Finger natural wrist':
+// Base v8.28 (held, rejected Dec 18, 2026 "Still not right").
+// Wrist natural/untwisted priority: arm swung forward+out
+// (UpperArm -0.55/-0.549/0.80, LowerArm y 2.90) so hand sits away
+// from hood beside cheek, forearm straight into broad wrist base.
+// Neighbour curls eased 1.25->1.05 so folded index/ring/little read
+// as knuckles, not stubs; thumb proximal eased so thumb lies
+// clearly diagonal across front of folded fingers. Back flat to
+// camera, middle straight only. Lab bird-v829a/b/c, 28 candidates,
+// contact sheets vs Middle_Finger.jpg viewed; chosen c2+c5 combo.
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.28 'Middle Finger wrist untwisted':
+// Base v8.27 (held, rejected Dec 18, 2026: "Her wrist looks twisted
+// and it is giving my anxiety"). Forearm pronation redistributed
+// (LowerArm y 2.55 -> 3.00, Hand y/z 3.08/2.93 -> 2.65/2.65) so the
+// forearm runs straight into the hand with no pinched/twisted wrist;
+// back of hand to camera, middle straight only, others tucked, thumb
+// across front, beside cheek. Lab bird-v828a/b, 18 candidates,
+// contact sheets vs reference viewed; chosen v828b3-handyz265.
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.27 'Middle Finger dorsal flat':
+// Base v8.26 (held, rejected Dec 18, 2026 "Still not right"). Rebuilt
+// stricter vs Middle_Finger.jpg: BACK of right hand flat to camera,
+// middle straight vertical only, index/ring/little fully folded tucked
+// either side (no splay), thumb across front of folded fingers, hand
+// beside cheek, elbow tucked, left relaxed. Lab bird-v827a..d, 33
+// candidates, contact sheets vs reference viewed; chosen v827d3-curl125.
+// Double middle (rebel2) untouched; flat-2D keeps old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
+// Omnia VRM Studio — script v8.26 'Middle Finger back of hand':
+// Base v8.25 (live). Niecee rejected the parked bird-perfect render
+// ("Still not right — keep fixing", Dec 18, 2026) and said the double
+// middle, middle and Omnia prism signs are still not correct; middle
+// first. Rebuilt to the online/reference standard (her Middle_Finger.jpg):
+// BACK of hand to camera, only the middle extended up, bent index/ring
+// folded either side, thumb across the front of the folded fingers with
+// its tip peeking beside the index, right hand beside cheek, elbow
+// tucked, left arm relaxed. Lab bird-v826a..d, 30 candidates, contact
+// sheets vs reference viewed; chosen v826d7-curls-thumb13. Double middle
+// (rebel2) branch values untouched; flat-2D keeps the old bird values.
+// HELD until her verdict — her eyes decide, not the lab.
 // Omnia VRM Studio — script v8.25 'Hand Heart thumb pads together':
 // Base v8.24. Niecee: "just make sure the thumb part is
 // together" — in v8.24 the thumb tips still showed a visible
@@ -3383,6 +3517,30 @@ function updateTargets(t) {
         }
       });
     }
+  } else if (g === 'bird' && !isFlatModel()) {
+    // v8.37 Middle Finger notch gone: thumb metacarpal z -0.10
+    // covers the number-3 side notch fully; middle joints zeroed
+    // so no crease line crosses the finger; wrist kept as v8.36.
+    setFingerTarget('Right', 'Thumb', 1.45, 0, t, 0.012);
+    setTarget('RightThumbMetacarpal', -0.33, -0.90, -0.10);
+    setTarget('RightThumbProximal', 0.80, 0, -0.45);
+    setFingerTarget('Right', 'Index', 1.40, 0, t, 0.012);
+    setFingerTarget('Right', 'Middle', 0.08, 0, t, 0.012);
+    setFingerTarget('Right', 'Ring', 1.40, 0, t, 0.012);
+    setFingerTarget('Right', 'Little', 1.45, 0, t, 0.012);
+    setTarget('RightIndexProximal', 0, 0.70, 1.85);
+    setTarget('RightMiddleProximal', 0, 0, 0);
+    setTarget('RightMiddleIntermediate', 0, 0, 0);
+    setTarget('RightMiddleDistal', 0, 0, 0);
+    setTarget('RightIndexIntermediate', 0, 0, 2.00);
+    setTarget('RightIndexDistal', 0, 0, 1.40);
+    ['Ring', 'Little'].forEach(f => {
+      setTarget(`Right${f}Proximal`, 0, 0, 1.85);
+      setTarget(`Right${f}Intermediate`, 0, 0, 1.60);
+    });
+    setTarget('RightUpperArm', -0.750 + breathe * 0.5, -0.549, 1.500);
+    setTarget('RightLowerArm', -0.107, 2.800 + breathe, -0.012);
+    setTarget('RightHand', 4.550, -0.063, 0.110);
   } else if (g === 'bird' || g === 'rebel2') {
     // Middle finger: one hand, or both for Double.
     // v8.4: the middle finger is straight on both hands (0.18) and every
